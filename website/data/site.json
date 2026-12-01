@@ -1,0 +1,24 @@
+{
+  "name": "MontorHub",
+  "tagline": "Kumpulan aplikasi motor",
+  "year": 2026,
+  "updated": "2026-11-29",
+  "log": [
+    {
+      "date": "2026-11-29",
+      "text": "MontorCheck 1.0.4. Perjalanan sekarang memberi notifikasi pop-up waktu mulai dan selesai, dan ada tombol tambah kilometer manual kalau GPS diam terlalu lama."
+    },
+    {
+      "date": "2026-11-28",
+      "text": "Halaman ini saya tulis ulang. Versi sebelumnya terlalu rapi dan terlalu banyak keterangan teknis, jadi saya potong."
+    },
+    {
+      "date": "2026-11-18",
+      "text": "APK MontorCheck ditandatangani ulang supaya bisa menimpa versi lama tanpa menghapus data."
+    },
+    {
+      "date": "2026-11-17",
+      "text": "Rilis pertama MontorCheck. Isinya dashboard, daftar sparepart, GPS Ride, riwayat, dan pengaturan."
+    }
+  ]
+}

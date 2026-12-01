@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MontorCheck</string>
+    <string name="title_activity_main">MontorCheck</string>
+    <string name="package_name">id.montorcheck.app</string>
+    <string name="custom_url_scheme">id.montorcheck.app</string>
+</resources>

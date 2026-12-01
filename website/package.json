@@ -1,0 +1,14 @@
+{
+  "name": "montorhub-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Portal statis MontorHub — wadah aplikasi motor & otomotif.",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs"
+  },
+  "devDependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

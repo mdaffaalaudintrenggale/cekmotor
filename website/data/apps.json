@@ -1,0 +1,101 @@
+{
+  "apps": [
+    {
+      "id": "montorcheck",
+      "name": "MontorCheck",
+      "tagline": "Cek sparepart, pantau kilometer, rekam rute GPS.",
+      "description": "Aplikasi untuk mencatat perawatan motor. Jadwal ganti oli dan sparepart dihitung dari kilometer sekaligus dari bulan, jadi kelihatan mana yang sudah lewat. Ada juga GPS untuk merekam perjalanan. Semua data disimpan di HP; tidak perlu akun dan tidak ada server.",
+      "category": "Perawatan",
+      "status": "available",
+      "version": "1.0.4",
+      "build": 5,
+      "updated": "2026-11-29",
+      "sizeBytes": 4792872,
+      "minAndroid": "7.0 (API 24)",
+      "targetAndroid": "16 (API 36)",
+      "packageId": "id.montorcheck.app",
+      "sha256": "0EABB304F22F8658D7D0FAD861E57E867DD6AAF2AC476EBA8676F3CA9FDD2476",
+      "apkUrl": "https://files.catbox.moe/ij7lf9.apk",
+      "icon": "assets/icon.png",
+      "accent": "#c8f751",
+      "featured": true,
+      "note": "Dipakai sendiri tiap hari, sudah lewat 18.000 km.",
+      "screenshots": [
+        { "src": "assets/shot-dashboard.webp", "caption": "Dashboard", "alt": "Odometer, skor kesehatan, dan sparepart yang perlu perhatian" },
+        { "src": "assets/shot-sparepart.webp", "caption": "Daftar sparepart", "alt": "Daftar sparepart dengan status aman, segera, dan terlambat" },
+        { "src": "assets/shot-ride.webp", "caption": "GPS Ride", "alt": "Peta GPS Ride dengan rute perjalanan dan tombol mulai" },
+        { "src": "assets/shot-lainnya.webp", "caption": "Pengaturan", "alt": "Pengaturan: multi motor, pengingat, dan ekspor data" }
+      ],
+      "features": [
+        { "title": "Jadwal dari kilometer", "desc": "Oli, CVT, ban, dan filter punya interval sendiri. Aplikasi menghitung dari odometer dan dari bulan, lalu memakai yang lebih dulu jatuh tempo." },
+        { "title": "Skor kesehatan motor", "desc": "Angka ringkas untuk melihat kondisi motor. Di bawahnya ada daftar sparepart yang telat dan yang harus segera diganti." },
+        { "title": "GPS Ride", "desc": "Merekam rute, jarak, durasi, dan kecepatan. Kalau tidak mau keluar rumah, ada mode simulasi." },
+        { "title": "Riwayat dan biaya", "desc": "Servis, biaya, dan perjalanan tercatat, jadi total pengeluaran motor kelihatan." },
+        { "title": "Lebih dari satu motor", "desc": "Tiap motor punya odometer dan jadwalnya sendiri." },
+        { "title": "Data di HP", "desc": "Tersimpan lokal. Bisa diekspor ke JSON untuk cadangan, lalu diimpor lagi." }
+      ],
+      "permissions": [
+        { "name": "Lokasi presisi", "why": "Hanya saat kamu menekan mulai di GPS Ride.", "required": false },
+        { "name": "Notifikasi", "why": "Menampilkan status perjalanan saat GPS merekam.", "required": false },
+        { "name": "Internet", "why": "Memuat gambar peta. Catatan sparepart tetap lokal.", "required": true },
+        { "name": "Status jaringan", "why": "Memberi tahu kalau peta gagal dimuat.", "required": true }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.4",
+          "date": "29 Nov 2026",
+          "notes": [
+            "Notifikasi pop-up saat perjalanan dimulai dan saat selesai, di luar notifikasi rekaman yang menetap.",
+            "Tombol tambah kilometer manual di halaman Ride, untuk saat GPS kehilangan sinyal.",
+            "Perekaman tetap jalan ketika aplikasi ditutup atau digeser dari daftar terakhir, selama notifikasinya masih ada.",
+            "Durasi di notifikasi tidak lagi melompat ke angka aneh setelah layar mati lama."
+          ]
+        },
+        {
+          "version": "1.0.3",
+          "date": "26 Nov 2026",
+          "notes": [
+            "Perbaikan perekaman latar belakang: layanan tidak lagi mati saat layar dimatikan.",
+            "Sesi yang tertinggal lebih dari 15 menit tanpa titik GPS ditutup otomatis.",
+            "Penghitung waktu di notifikasi memakai jam monoton, bukan jam dinding."
+          ]
+        },
+        {
+          "version": "1.0.1",
+          "date": "18 Nov 2026",
+          "notes": [
+            "Tanda tangan APK dilengkapi v1–v4 agar lolos pemindai aplikasi lama.",
+            "versionCode naik ke 2 supaya update bisa menimpa instalasi sebelumnya.",
+            "Perbaikan kecil pada tata letak menu dan peta."
+          ]
+        },
+        {
+          "version": "1.0",
+          "date": "17 Nov 2026",
+          "notes": [
+            "Rilis pertama: dashboard, sparepart, GPS Ride, riwayat, dan pengaturan.",
+            "Data contoh Honda Vario 160 CBS dan Honda Beat Street."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "servislog",
+      "name": "ServisLog",
+      "tagline": "Buku catatan bengkel untuk tiap motor.",
+      "description": "Konsep aplikasi untuk mencatat servis di bengkel: tanggal, kilometer, biaya, dan nama mekanik. Belum dibuat.",
+      "category": "Catatan",
+      "status": "soon",
+      "note": "Masih rencana. Belum ada berkasnya."
+    },
+    {
+      "id": "banwatch",
+      "name": "BanWatch",
+      "tagline": "Umur dan tekanan ban dalam satu layar.",
+      "description": "Konsep aplikasi pemantau ban: umur pakai, rotasi, dan pengingat tekanan. Belum dibuat.",
+      "category": "Perawatan",
+      "status": "soon",
+      "note": "Masih rencana. Belum ada berkasnya."
+    }
+  ]
+}
