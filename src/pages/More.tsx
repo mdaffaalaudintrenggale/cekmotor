@@ -7,7 +7,6 @@ import {
   Download,
   Info,
   Plus,
-  RotateCcw,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -27,7 +26,6 @@ import {
 } from '../lib/utils'
 
 type DataAction =
-  | { kind: 'reset' }
   | { kind: 'clear' }
   | { kind: 'import'; data: unknown }
   | { kind: 'deleteMotor'; motor: Motorcycle }
@@ -101,10 +99,7 @@ export function More({
 
   function handleConfirm() {
     if (!dataAction) return
-    if (dataAction.kind === 'reset') {
-      actions.resetDemo()
-      toast('Data contoh dipulihkan')
-    } else if (dataAction.kind === 'clear') {
+    if (dataAction.kind === 'clear') {
       actions.clearAll()
       toast('Semua data dihapus', 'info')
     } else if (dataAction.kind === 'import') {
@@ -122,12 +117,6 @@ export function More({
 
   const confirmContent = (() => {
     if (!dataAction) return { title: '', message: '' }
-    if (dataAction.kind === 'reset') {
-      return {
-        title: 'Pulihkan data contoh?',
-        message: 'Semua data saat ini akan diganti dengan data contoh Vario dan Beat.',
-      }
-    }
     if (dataAction.kind === 'clear') {
       return {
         title: 'Hapus semua data?',
@@ -310,16 +299,6 @@ export function More({
             <span className="mi-main">
               <span className="mi-title">Impor data</span>
               <span className="mi-sub">Pulihkan dari file cadangan</span>
-            </span>
-            <ChevronRight size={15} className="chev" />
-          </button>
-          <button className="menu-item" onClick={() => setDataAction({ kind: 'reset' })}>
-            <span className="mi-icon">
-              <RotateCcw size={16} />
-            </span>
-            <span className="mi-main">
-              <span className="mi-title">Pulihkan data contoh</span>
-              <span className="mi-sub">Kembali ke data demo MontorCheck</span>
             </span>
             <ChevronRight size={15} className="chev" />
           </button>

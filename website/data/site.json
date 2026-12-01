@@ -2,8 +2,12 @@
   "name": "MontorHub",
   "tagline": "Kumpulan aplikasi motor",
   "year": 2026,
-  "updated": "2026-11-29",
+  "updated": "2026-12-01",
   "log": [
+    {
+      "date": "2026-12-01",
+      "text": "MontorCheck 1.0.5. Aplikasi sekarang mulai kosong: tidak ada data contoh, dan halaman ini jadi satu halaman unduh dengan menu berkas, ukuran, dan langkah pasang."
+    },
     {
       "date": "2026-11-29",
       "text": "MontorCheck 1.0.4. Perjalanan sekarang memberi notifikasi pop-up waktu mulai dan selesai, dan ada tombol tambah kilometer manual kalau GPS diam terlalu lama."

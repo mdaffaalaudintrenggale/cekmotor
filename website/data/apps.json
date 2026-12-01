@@ -7,15 +7,15 @@
       "description": "Aplikasi untuk mencatat perawatan motor. Jadwal ganti oli dan sparepart dihitung dari kilometer sekaligus dari bulan, jadi kelihatan mana yang sudah lewat. Ada juga GPS untuk merekam perjalanan. Semua data disimpan di HP; tidak perlu akun dan tidak ada server.",
       "category": "Perawatan",
       "status": "available",
-      "version": "1.0.4",
-      "build": 5,
-      "updated": "2026-11-29",
+      "version": "1.0.5",
+      "build": 6,
+      "updated": "2026-12-01",
       "sizeBytes": 4792872,
       "minAndroid": "7.0 (API 24)",
       "targetAndroid": "16 (API 36)",
       "packageId": "id.montorcheck.app",
-      "sha256": "0EABB304F22F8658D7D0FAD861E57E867DD6AAF2AC476EBA8676F3CA9FDD2476",
-      "apkUrl": "https://files.catbox.moe/ij7lf9.apk",
+      "sha256": "BA49836714B6660A74236503159CE5278183239E23882127AFDAA3CBF7760096",
+      "apkUrl": "https://files.catbox.moe/sadxco.apk",
       "icon": "assets/icon.png",
       "accent": "#c8f751",
       "featured": true,
@@ -41,6 +41,15 @@
         { "name": "Status jaringan", "why": "Memberi tahu kalau peta gagal dimuat.", "required": true }
       ],
       "changelog": [
+        {
+          "version": "1.0.5",
+          "date": "1 Des 2026",
+          "notes": [
+            "Mulai kosong: tidak ada motor, sparepart, atau perjalanan contoh.",
+            "Menu pulihkan data contoh dihapus.",
+            "Pop-up mulai perjalanan kini tampil sebagai banner."
+          ]
+        },
         {
           "version": "1.0.4",
           "date": "29 Nov 2026",

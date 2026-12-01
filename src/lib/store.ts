@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { STORAGE_KEY, defaultPartsFor } from './constants'
-import { createEmptyData, createSeedData } from './seed'
+import { createEmptyData } from './seed'
 import type {
   AppData,
   Motorcycle,
@@ -43,9 +43,9 @@ function loadInitialState(): AppData {
       }
     }
   } catch {
-    // corrupted storage, fall back to demo data
+    // penyimpanan rusak: mulai dari kosong
   }
-  return createSeedData()
+  return createEmptyData()
 }
 
 function persist(next: AppData): void {
@@ -316,10 +316,6 @@ export const actions = {
       settings: incoming.settings ?? { notifications: false, lastNotified: null },
     }))
     return true
-  },
-
-  resetDemo(): void {
-    setState(() => createSeedData())
   },
 
   clearAll(): void {

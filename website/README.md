@@ -1,8 +1,8 @@
-# MontorHub — situs katalog aplikasi
+# MontorCheck — halaman unduh
 
-Situs statis untuk menampung APK yang dibuat di proyek ini. Satu halaman katalog, satu halaman detail per aplikasi (dengan unduhan, QR, riwayat versi, izin), plus panduan instal dan halaman tentang.
+Satu halaman statis untuk mengunduh MontorCheck: menu berkas (versi, tanggal, ukuran, SHA-256), langkah pasang, tangkapan layar, catatan rilis, dan daftar izin. Tidak ada katalog aplikasi lain dan tidak ada JavaScript.
 
-Dibangun tanpa framework: HTML + CSS + sedikit JavaScript, dirakit oleh `build.mjs` dari dua file data.
+HTML dirakit oleh `build.mjs` dari dua file data, lalu CSS-nya memakai sistem Hallmark bertema Newsprint (`src/tokens.css`, `src/base.css`, `src/styles.css`).
 
 ## Menjalankan
 
@@ -15,67 +15,43 @@ npm run serve     # http://localhost:8080
 
 `serve` juga menyajikan APK proyek di `/download/montorcheck.apk` untuk pratinjau offline.
 
-## Menambah aplikasi
+## Merilis versi baru
 
-1. Taruh ikon (512×512) dan tangkapan layar di `assets/`.
-2. Tambahkan satu objek ke `data/apps.json`:
+1. Naikkan `versionCode` dan `versionName` di `android/app/build.gradle`, lalu build dan tanda tangani APK.
+2. Unggah APK, catat ukuran dan SHA-256-nya.
+3. Perbarui `data/apps.json`:
+   - `version`, `build`, `updated`, `sizeBytes`, `sha256`, `apkUrl`
+   - tambahkan entri baru di awal `changelog`
+4. Tambahkan satu entri bertanggal di `data/site.json` (`log` dan `updated`).
+5. `npm run build`.
 
-```json
-{
-  "id": "servislog",
-  "name": "ServisLog",
-  "tagline": "Buku catatan bengkel.",
-  "description": "Penjelasan panjang…",
-  "category": "Catatan",
-  "status": "available",
-  "version": "1.0",
-  "build": 1,
-  "updated": "2026-11-19",
-  "sizeBytes": 4200000,
-  "minAndroid": "7.0 (API 24)",
-  "targetAndroid": "16 (API 36)",
-  "packageId": "id.servislog.app",
-  "sha256": "…",
-  "apkUrl": "https://…/ServisLog.apk",
-  "icon": "assets/servislog.png",
-  "note": "Dipakai sendiri tiap hari.",          // opsional, tampil miring di daftar
-  "screenshots": [{ "src": "assets/servislog-1.webp", "alt": "…", "caption": "Dashboard" }],
-  "features": [{ "title": "…", "desc": "…" }],
-  "permissions": [{ "name": "…", "why": "…", "required": false }],
-  "changelog": [{ "version": "1.0", "date": "19 Nov 2026", "notes": ["…"] }]
-}
-```
+Kalau ada tangkapan layar baru, taruh di `assets/` dengan nama yang sama seperti di `screenshots`.
 
-3. `npm run build`. Kartu katalog, halaman detail, dan QR dibuat otomatis.
+## Data
 
-`status: "soon"` dipakai untuk slot "segera hadir" — kartunya tidak punya halaman detail dan tombolnya nonaktif.
+`data/apps.json` memuat satu aplikasi (`id: montorcheck`) beserta seluruh fakta rilis. `data/site.json` memuat nama situs, tahun, tanggal pembaruan, dan catatan bertanggal.
 
-## Ganti merek
-
-`data/site.json`: nama, tagline, tahun footer, tanggal pembaruan (`updated`), dan catatan bertanggal di beranda (`log`).
+Hanya fakta yang benar-benar ada di berkas rilis yang boleh masuk halaman: ukuran, hash, versi, izin. Jangan menambah angka, kutipan, atau logo yang tidak diberikan.
 
 ## Struktur
 
 ```
 website/
-├── build.mjs          # generator statis
+├── build.mjs          # generator halaman
 ├── serve.mjs          # server pratinjau + APK
 ├── data/
-│   ├── site.json      # identitas situs
-│   └── apps.json      # katalog aplikasi
+│   ├── site.json      # identitas situs dan catatan
+│   └── apps.json      # fakta rilis MontorCheck
 ├── src/
-│   ├── styles.css     # tema kertas, satu kolom baca
-│   └── app.js         # tombol salin hash
-├── assets/            # ikon, tangkapan layar, sumber QR
+│   ├── tokens.css     # token Hallmark (warna, ukuran, jarak)
+│   ├── base.css       # aturan dasar
+│   └── styles.css     # tata letak halaman
+├── assets/            # ikon dan tangkapan layar
 └── dist/              # hasil build (tidak di-commit)
 ```
 
 ## Publikasi
 
-`dist/` bisa diunggah apa adanya ke hosting statis mana pun: Netlify, Vercel, Cloudflare Pages, GitHub Pages, atau server sendiri. Tidak ada backend dan tidak ada variabel lingkungan.
+Unggah `dist/` apa adanya ke hosting statis: Netlify, Vercel, Cloudflare Pages, GitHub Pages, atau server sendiri. Tidak ada backend dan tidak ada variabel lingkungan.
 
-Sebelum publikasi:
-
-- ganti `apkUrl` di `data/apps.json` ke URL permanen (saat ini memakai tautan file host sementara),
-- isi `email` di `data/site.json` bila ingin bagian kontak muncul,
-- pastikan `assets/qr-<id>.png` menunjuk ke URL yang sama (dibuat ulang saat build).
+Sebelum publikasi, pastikan `apkUrl` menunjuk ke berkas yang masih hidup dan hash di halaman cocok dengan berkas itu. QR dibuat otomatis dari `apkUrl` saat build.
