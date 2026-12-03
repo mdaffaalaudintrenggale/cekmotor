@@ -41,8 +41,8 @@ const dateLong = (iso) => {
   return `${d} ${MONTHS[m - 1]} ${y}`
 }
 
+rmSync(dist, { recursive: true, force: true })
 mkdirSync(dist, { recursive: true })
-rmSync(join(dist, 'assets'), { recursive: true, force: true })
 for (const f of ['styles.css', 'tokens.css', 'base.css']) {
   cpSync(join(here, 'src', f), join(dist, f))
 }

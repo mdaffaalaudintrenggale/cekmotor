@@ -1,5 +1,7 @@
 # MontorCheck — halaman unduh
 
+Terbit di GitHub Pages: https://mdaffaalaudintrenggale.github.io/cekmotor1/
+
 Satu halaman statis untuk mengunduh MontorCheck: menu berkas (versi, tanggal, ukuran, SHA-256), langkah pasang, tangkapan layar, catatan rilis, dan daftar izin. Tidak ada katalog aplikasi lain dan tidak ada JavaScript.
 
 HTML dirakit oleh `build.mjs` dari dua file data, lalu CSS-nya memakai sistem Hallmark bertema Newsprint (`src/tokens.css`, `src/base.css`, `src/styles.css`).
