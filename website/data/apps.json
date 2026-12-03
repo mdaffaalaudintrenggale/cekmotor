@@ -15,7 +15,7 @@
       "targetAndroid": "16 (API 36)",
       "packageId": "id.montorcheck.app",
       "sha256": "2CBFC69FE66D031335A77B0922D512CF50DE46595F74EB4006D09B585CBC4F60",
-      "apkUrl": "https://raw.githubusercontent.com/mdaffaalaudintrenggale/cekmotor1/main/MontorCheck.apk",
+      "apkUrl": "https://raw.githubusercontent.com/mdaffaalaudintrenggale/cekmotor/main/MontorCheck.apk",
       "icon": "assets/icon.png",
       "accent": "#c8f751",
       "featured": true,
