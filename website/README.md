@@ -1,6 +1,8 @@
 # MontorCheck — halaman unduh
 
-Terbit di GitHub Pages: https://mdaffaalaudintrenggale.github.io/cekmotor1/
+Terbit di GitHub Pages: https://mdaffaalaudintrenggale.github.io/cekmotor/
+
+Repo: https://github.com/mdaffaalaudintrenggale/cekmotor. Untuk Vercel, `vercel.json` di akar repo sudah mengarahkan build ke `website/dist`.
 
 Satu halaman statis untuk mengunduh MontorCheck: menu berkas (versi, tanggal, ukuran, SHA-256), langkah pasang, tangkapan layar, catatan rilis, dan daftar izin. Tidak ada katalog aplikasi lain dan tidak ada JavaScript.
 
