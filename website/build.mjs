@@ -65,7 +65,7 @@ const qr = await QRCode.toDataURL(app.apkUrl, {
 const shots = app.screenshots
   .map(
     (s) => `<figure class="shot">
-        <img src="${esc(s.src)}" alt="${esc(s.alt)}" width="1080" height="2400" loading="lazy" />
+        <img src="${esc(s.src)}" alt="${esc(s.alt)}" width="1080" height="2400" />
         <figcaption>${esc(s.caption)}</figcaption>
       </figure>`,
   )
@@ -119,13 +119,14 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <a class="skip" href="#menu">Langsung ke menu unduh</a>
+  <a class="skip" href="#unduh">Langsung ke unduhan</a>
 
   <header class="masthead">
     <div class="container masthead__row">
       <a class="wordmark" href="#atas">MontorCheck</a>
       <nav class="masthead__nav" aria-label="Halaman">
-        <a href="#menu">Unduh</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#unduh">Unduh</a>
         <a href="#catatan">Rilis</a>
       </nav>
     </div>
@@ -143,8 +144,8 @@ const html = `<!doctype html>
           <h1>MontorCheck</h1>
           <p class="lead">Jadwal sparepart dari kilometer, riwayat servis, dan rekaman perjalanan, tanpa akun.</p>
           <div class="hero__actions">
-            <a class="btn btn--primary" href="#menu">Buka menu unduh</a>
-            <a class="link" href="#catatan">Baca catatan rilis</a>
+            <a class="btn btn--primary" href="${esc(app.apkUrl)}" download>Unduh aplikasi</a>
+            <a class="link" href="#fitur">Lihat fiturnya</a>
           </div>
           <p class="hero__note">Versi ${esc(app.version)}, APK ${esc(bytes(app.sizeBytes))}. Android 7.0 ke atas.</p>
         </div>
@@ -155,11 +156,11 @@ const html = `<!doctype html>
       </div>
     </section>
 
-    <section class="band" id="menu">
+    <section class="band" id="unduh">
       <div class="container">
         <div class="head">
-          <h2>Menu unduh</h2>
-          <p class="lead">Satu berkas APK yang ditandatangani. Tidak lewat Play Store.</p>
+          <h2>Unduh</h2>
+          <p class="lead">Ketuk tombol, pasang APK-nya, lalu tambahkan motor di dalam aplikasi.</p>
         </div>
 
         <div class="slip">
@@ -174,6 +175,7 @@ const html = `<!doctype html>
 
           <div class="slip__act">
             <a class="btn btn--primary btn--wide" href="${esc(app.apkUrl)}" download>Unduh APK</a>
+            <p class="fine">Tidak perlu daftar akun di situs ini. Motor didaftarkan di layar awal aplikasi.</p>
             <p class="fine">Berkas diambil dari repositori GitHub proyek ini. Simpan halaman ini kalau perlu mengunduh ulang.</p>
             <img class="qr" src="${qr}" alt="Kode QR menuju berkas APK MontorCheck ${esc(app.version)}" width="160" height="160" />
             <p class="fine">Pindai untuk mengunduh dari HP.</p>
@@ -215,6 +217,33 @@ const html = `<!doctype html>
       </div>
     </section>
 
+    <section class="section" id="tanya">
+      <div class="container">
+        <div class="head head--split">
+          <h2>Tanya</h2>
+          <p class="lead">Sebelum memasang.</p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Perlu daftar akun?</summary>
+            <p>Tidak. Situs ini hanya tempat mengunduh. Setelah APK terpasang, layar pertama aplikasi meminta kamu menambah motor sendiri.</p>
+          </details>
+          <details>
+            <summary>Data hilang saat memasang versi baru?</summary>
+            <p>Tidak, selama APK ditandatangani dengan kunci yang sama. Tetap ekspor JSON dari menu Lainnya kalau ingin cadangan.</p>
+          </details>
+          <details>
+            <summary>Kenapa muncul peringatan Play Protect?</summary>
+            <p>Karena APK dipasang di luar Play Store. Pilih tetap pasang. Cocokkan SHA-256 di halaman ini dengan berkas yang kamu unduh.</p>
+          </details>
+          <details>
+            <summary>GPS tetap jalan saat layar mati?</summary>
+            <p>Ya. Perekaman memakai layanan latar depan, jadi berlanjut saat layar mati atau aplikasi ditutup. Izinkan pengecualian penghemat baterai sekali saat mulai merekam.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <section class="band band--ink" id="catatan">
       <div class="container">
         <div class="head head--split">
@@ -248,7 +277,7 @@ const html = `<!doctype html>
       <div class="colophon__rows">
         <p>Dibuat untuk dipakai sendiri. APK ditandatangani dengan kunci rilis MontorCheck, jadi versi baru bisa menimpa versi lama tanpa menghapus data.</p>
         <nav aria-label="Tautan kaki">
-          <a href="#menu">Menu unduh</a>
+          <a href="#unduh">Unduh</a>
           <a href="${esc(app.apkUrl)}" download>Berkas APK</a>
           <a href="#catatan">Catatan rilis</a>
         </nav>
