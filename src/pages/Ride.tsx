@@ -452,6 +452,12 @@ export function Ride({ go }: { go: (page: Page) => void }) {
           startTsRef.current = status.startedAt || Date.now()
           startedAtRef.current = new Date(startTsRef.current).toISOString()
           applyStatus(status)
+          // Sebagian HP mematikan layanan latar belakang kalau aplikasi masih
+          // ikut penghemat baterai. Minta pengecualian sekali saja.
+          if (!localStorage.getItem('montorcheck.batteryAsked')) {
+            localStorage.setItem('montorcheck.batteryAsked', '1')
+            void RideTracker.requestIgnoreBatteryOptimizations().catch(() => {})
+          }
           toast('Merekam. GPS tetap jalan saat layar mati.', 'info')
         } catch {
           toast('Gagal memulai GPS. Periksa izin lokasi dan notifikasi.', 'error')

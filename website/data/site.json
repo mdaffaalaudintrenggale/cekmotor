@@ -2,8 +2,12 @@
   "name": "MontorHub",
   "tagline": "Kumpulan aplikasi motor",
   "year": 2026,
-  "updated": "2026-12-01",
+  "updated": "2026-12-03",
   "log": [
+    {
+      "date": "2026-12-03",
+      "text": "MontorCheck 1.0.6. Perekaman GPS dijaga layanan latar depan: ada pengawas 20 detik, wakelock dipegang ulang, dan sesi tidak ditutup hanya karena sinyal sempat hilang. Berkas APK sekarang ditampung di repositori GitHub."
+    },
     {
       "date": "2026-12-01",
       "text": "MontorCheck 1.0.5. Aplikasi sekarang mulai kosong: tidak ada data contoh, dan halaman ini jadi satu halaman unduh dengan menu berkas, ukuran, dan langkah pasang."

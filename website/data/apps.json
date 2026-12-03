@@ -7,15 +7,15 @@
       "description": "Aplikasi untuk mencatat perawatan motor. Jadwal ganti oli dan sparepart dihitung dari kilometer sekaligus dari bulan, jadi kelihatan mana yang sudah lewat. Ada juga GPS untuk merekam perjalanan. Semua data disimpan di HP; tidak perlu akun dan tidak ada server.",
       "category": "Perawatan",
       "status": "available",
-      "version": "1.0.5",
-      "build": 6,
-      "updated": "2026-12-01",
+      "version": "1.0.6",
+      "build": 7,
+      "updated": "2026-12-03",
       "sizeBytes": 4792872,
       "minAndroid": "7.0 (API 24)",
       "targetAndroid": "16 (API 36)",
       "packageId": "id.montorcheck.app",
-      "sha256": "BA49836714B6660A74236503159CE5278183239E23882127AFDAA3CBF7760096",
-      "apkUrl": "https://files.catbox.moe/sadxco.apk",
+      "sha256": "2CBFC69FE66D031335A77B0922D512CF50DE46595F74EB4006D09B585CBC4F60",
+      "apkUrl": "https://raw.githubusercontent.com/mdaffaalaudintrenggale/cekmotor1/main/MontorCheck.apk",
       "icon": "assets/icon.png",
       "accent": "#c8f751",
       "featured": true,
@@ -41,6 +41,16 @@
         { "name": "Status jaringan", "why": "Memberi tahu kalau peta gagal dimuat.", "required": true }
       ],
       "changelog": [
+        {
+          "version": "1.0.6",
+          "date": "3 Des 2026",
+          "notes": [
+            "Layanan GPS mengawasi dirinya tiap 20 detik: wakelock dan pembaruan lokasi dinyalakan ulang kalau sistem mematikannya.",
+            "Perjalanan tidak lagi berhenti sendiri setelah 15 menit tanpa sinyal. Sesi hanya ditutup kalau tertinggal lebih dari 12 jam.",
+            "Pengecualian penghemat baterai diminta sekali saat perekaman pertama, supaya layanan tidak dibekukan di jalan.",
+            "Layanan dijadwalkan menyala lagi kalau sistem mematikannya saat perjalanan masih aktif."
+          ]
+        },
         {
           "version": "1.0.5",
           "date": "1 Des 2026",

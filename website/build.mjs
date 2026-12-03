@@ -174,7 +174,7 @@ const html = `<!doctype html>
 
           <div class="slip__act">
             <a class="btn btn--primary btn--wide" href="${esc(app.apkUrl)}" download>Unduh APK</a>
-            <p class="fine">Berkas diambil dari catbox.moe. Simpan halaman ini kalau perlu mengunduh ulang.</p>
+            <p class="fine">Berkas diambil dari repositori GitHub proyek ini. Simpan halaman ini kalau perlu mengunduh ulang.</p>
             <img class="qr" src="${qr}" alt="Kode QR menuju berkas APK MontorCheck ${esc(app.version)}" width="160" height="160" />
             <p class="fine">Pindai untuk mengunduh dari HP.</p>
           </div>

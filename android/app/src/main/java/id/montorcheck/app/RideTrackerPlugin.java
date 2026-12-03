@@ -198,16 +198,13 @@ public class RideTrackerPlugin extends Plugin {
         synchronized (RideTrackerStore.LOCK) {
             long now = System.currentTimeMillis();
 
-            // Sesi yang sudah lama tidak menerima titik GPS (misalnya HP dimatikan
-            // beberapa jam) ditutup otomatis supaya tidak muncul sebagai perjalanan
-            // aktif dengan durasi berhari-hari.
+            // Hanya sesi yang benar-benar tertinggal (misalnya HP mati lalu
+            // dibuka sehari kemudian) yang ditutup. Sinyal GPS yang sempat
+            // hilang di jalan tidak boleh mengakhiri perjalanan.
             if (
                 RideTrackerStore.active &&
                 RideTrackerStore.startedAt > 0L &&
-                (
-                    (RideTrackerStore.lastFixAt > 0L && now - RideTrackerStore.lastFixAt > 15 * 60 * 1000L) ||
-                    now - RideTrackerStore.startedAt > 6 * 60 * 60 * 1000L
-                )
+                now - RideTrackerStore.startedAt > 12 * 60 * 60 * 1000L
             ) {
                 RideTrackerStore.active = false;
                 RideTrackerStore.endedAt = RideTrackerStore.lastFixAt > 0L

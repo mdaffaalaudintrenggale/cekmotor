@@ -14,6 +14,7 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.media.AudioAttributes;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -55,6 +56,33 @@ public class RideTrackingService extends Service implements LocationListener {
     private long lastNotificationAt = 0L;
     private long lastSaveAt = 0L;
     private int pointsAtLastSave = 0;
+    private boolean locationRequested = false;
+
+    /** Mengawasi perekaman selama perjalanan: wakelock dan listener GPS dinyalakan ulang. */
+    private final Handler watchdogHandler = new Handler(Looper.getMainLooper());
+    private final Runnable watchdog = new Runnable() {
+        @Override
+        public void run() {
+            if (!RideTrackerStore.active) return;
+            acquireWakeLock();
+            if (
+                ContextCompat.checkSelfPermission(
+                    RideTrackingService.this,
+                    android.Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+            ) {
+                if (locationManager == null || !locationRequested) {
+                    startLocationUpdates();
+                }
+                long now = System.currentTimeMillis();
+                if (RideTrackerStore.lastFixAt == 0L || now - RideTrackerStore.lastFixAt > 30000L) {
+                    requestFreshFix();
+                }
+            }
+            updateOngoingNotification();
+            watchdogHandler.postDelayed(this, 20000L);
+        }
+    };
 
     public static RideTrackingService getInstance() {
         return instance;
@@ -100,6 +128,7 @@ public class RideTrackingService extends Service implements LocationListener {
         startAsForeground();
         acquireWakeLock();
         startLocationUpdates();
+        startWatchdog();
         RideTrackerStore.save(this);
         if (newSession) {
             postStartAlert();
@@ -110,9 +139,15 @@ public class RideTrackingService extends Service implements LocationListener {
     @Override
     public void onDestroy() {
         instance = null;
+        stopWatchdog();
         stopLocationUpdates();
         releaseWakeLock();
         RideTrackerStore.save(this);
+        // Sistem boleh mematikan layanan kapan saja; kalau perjalanan masih
+        // berjalan, minta layanan dinyalakan lagi sebentar lagi.
+        if (RideTrackerStore.active) {
+            scheduleRestart();
+        }
         super.onDestroy();
     }
 
@@ -221,7 +256,10 @@ public class RideTrackingService extends Service implements LocationListener {
     }
 
     @Override
-    public void onProviderEnabled(String provider) {}
+    public void onProviderEnabled(String provider) {
+        // GPS dinyalakan lagi di tengah perjalanan: daftarkan ulang listener.
+        startLocationUpdates();
+    }
 
     @Override
     public void onProviderDisabled(String provider) {
@@ -241,6 +279,7 @@ public class RideTrackingService extends Service implements LocationListener {
         RideTrackerStore.speedKmh = 0.0;
         RideTrackerStore.save(this);
 
+        stopWatchdog();
         stopLocationUpdates();
         releaseWakeLock();
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
@@ -276,7 +315,6 @@ public class RideTrackingService extends Service implements LocationListener {
             ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            stopSelf();
             return;
         }
         if (locationManager == null) {
@@ -292,6 +330,7 @@ public class RideTrackingService extends Service implements LocationListener {
                 this,
                 Looper.getMainLooper()
             );
+            locationRequested = true;
             if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
                 locationManager.requestLocationUpdates(
                     LocationManager.NETWORK_PROVIDER,
@@ -306,11 +345,45 @@ public class RideTrackingService extends Service implements LocationListener {
                 onLocationChanged(last);
             }
         } catch (SecurityException | IllegalArgumentException ignored) {
-            // GPS dimatikan
+            locationRequested = false;
         }
     }
 
+    /** Meminta satu titik baru; dipakai saat sinyal sempat hilang di tengah jalan. */
+    private void requestFreshFix() {
+        if (locationManager == null) {
+            locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+        }
+        if (locationManager == null) return;
+        try {
+            locationManager.requestSingleUpdate(
+                LocationManager.GPS_PROVIDER,
+                this,
+                Looper.getMainLooper()
+            );
+            if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                locationManager.requestSingleUpdate(
+                    LocationManager.NETWORK_PROVIDER,
+                    this,
+                    Looper.getMainLooper()
+                );
+            }
+        } catch (SecurityException | IllegalArgumentException ignored) {
+            // GPS sedang tidak tersedia
+        }
+    }
+
+    private void startWatchdog() {
+        watchdogHandler.removeCallbacks(watchdog);
+        watchdogHandler.postDelayed(watchdog, 20000L);
+    }
+
+    private void stopWatchdog() {
+        watchdogHandler.removeCallbacks(watchdog);
+    }
+
     private void stopLocationUpdates() {
+        locationRequested = false;
         if (locationManager == null) return;
         try {
             locationManager.removeUpdates(this);
