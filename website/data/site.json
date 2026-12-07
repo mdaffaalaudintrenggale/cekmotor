@@ -2,11 +2,15 @@
   "name": "MontorHub",
   "tagline": "Kumpulan aplikasi motor",
   "year": 2026,
-  "updated": "2026-12-03",
+  "updated": "2026-12-07",
   "log": [
     {
+      "date": "2026-12-07",
+      "text": "MontorCheck 1.1.1. Catatan BBM masuk: liter, harga, konsumsi km/L, dan biaya per kilometer. Dashboard kini menggabungkan biaya servis dan BBM, Riwayat punya tab BBM, dan data bisa diekspor ke CSV."
+    },
+    {
       "date": "2026-12-03",
-      "text": "MontorCheck 1.0.6. Perekaman GPS dijaga layanan latar depan: ada pengawas 20 detik, wakelock dipegang ulang, dan sesi tidak ditutup hanya karena sinyal sempat hilang. Berkas APK sekarang ditampung di repositori GitHub."
+      "text": "MontorCheck 1.0.6. Perekaman GPS dijaga layanan latar depan: ada pengawas 20 detik, wakelock dipegang ulang, dan sesi tidak ditutup hanya karena sinyal sempat hilang. Berkas APK ditampung di repositori GitHub."
     },
     {
       "date": "2026-12-01",

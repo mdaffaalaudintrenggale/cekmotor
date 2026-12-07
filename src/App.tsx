@@ -16,6 +16,7 @@ import {
 import { OdometerForm } from './components/forms/OdometerForm'
 import { ServiceForm } from './components/forms/ServiceForm'
 import { MotorForm } from './components/forms/MotorForm'
+import { FuelForm } from './components/forms/FuelForm'
 import { Sheet, ToastProvider, PageHeader, useToast } from './components/ui'
 import type { Motorcycle } from './lib/types'
 import type { Page } from './lib/nav'
@@ -62,6 +63,7 @@ function AppShell() {
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null)
   const [odoOpen, setOdoOpen] = useState(false)
   const [serviceOpen, setServiceOpen] = useState(false)
+  const [fuelOpen, setFuelOpen] = useState(false)
   const [servicePreset, setServicePreset] = useState<string[]>([])
   const [motorFormOpen, setMotorFormOpen] = useState(false)
   const [motorFormTarget, setMotorFormTarget] = useState<Motorcycle | null>(null)
@@ -173,6 +175,7 @@ function AppShell() {
               go={go}
               onEditOdometer={() => setOdoOpen(true)}
               onAddService={() => openService()}
+              onAddFuel={() => setFuelOpen(true)}
               onOpenMotors={() => setMotorsOpen(true)}
               onEditMotor={() => openMotorForm(motor)}
             />
@@ -187,6 +190,7 @@ function AppShell() {
       <BottomNav page={page} onChange={go} />
 
       <OdometerForm open={odoOpen} onClose={() => setOdoOpen(false)} motor={motor} />
+      <FuelForm open={fuelOpen} onClose={() => setFuelOpen(false)} motor={motor} />
       <ServiceForm
         open={serviceOpen}
         onClose={() => setServiceOpen(false)}

@@ -3,6 +3,7 @@ import {
   Bike,
   ChevronDown,
   ChevronRight,
+  Fuel,
   Gauge,
   MapPin,
   Navigation,
@@ -21,6 +22,7 @@ import {
   formatDuration,
   formatIDR,
   formatNumber,
+  getFuelSummary,
   getPartStats,
   healthLabel,
   healthScore,
@@ -34,12 +36,14 @@ export function Dashboard({
   go,
   onEditOdometer,
   onAddService,
+  onAddFuel,
   onOpenMotors,
   onEditMotor,
 }: {
   go: (page: Page) => void
   onEditOdometer: () => void
   onAddService: () => void
+  onAddFuel: () => void
   onOpenMotors: () => void
   onEditMotor: () => void
 }) {
@@ -70,6 +74,7 @@ export function Dashboard({
       .reduce((sum, trip) => sum + trip.distanceKm, 0)
 
     const totalSpend = services.reduce((sum, service) => sum + service.cost, 0)
+    const fuel = getFuelSummary(data.fuelLogs.filter((log) => log.motorId === motor.id))
 
     const days = Array.from({ length: 7 }, (_, index) => {
       const date = new Date()
@@ -108,7 +113,7 @@ export function Dashboard({
       .sort((a, b) => b.timestamp - a.timestamp)
       .slice(0, 3)
 
-    return { stats, trips, services, score, overdue, soon, ok, kmLast30, totalSpend, days, maxDayKm, activities }
+    return { stats, trips, services, score, overdue, soon, ok, kmLast30, totalSpend, fuel, days, maxDayKm, activities }
   }, [data, motor])
 
   if (!motor || !derivation) {
@@ -126,7 +131,7 @@ export function Dashboard({
     )
   }
 
-  const { stats, score, overdue, soon, ok, kmLast30, totalSpend, days, maxDayKm, activities } =
+  const { stats, score, overdue, soon, ok, kmLast30, totalSpend, fuel, days, maxDayKm, activities } =
     derivation
   const health = healthLabel(score)
   const attention = stats.filter((item) => item.status !== 'ok').slice(0, 3)
@@ -213,6 +218,12 @@ export function Dashboard({
             <Wrench size={11} />
             {serviceThisMonth} servis bulan ini
           </span>
+          {fuel.avgKmPerLiter !== null && (
+            <span className="mini-badge">
+              <Fuel size={11} />
+              {formatNumber(fuel.avgKmPerLiter, 1)} km/L
+            </span>
+          )}
         </div>
       </section>
 
@@ -224,6 +235,15 @@ export function Dashboard({
           <span>
             <span className="qa-title">Catat KM</span>
             <span className="qa-sub">Update odometer</span>
+          </span>
+        </button>
+        <button className="quick-action" onClick={onAddFuel}>
+          <span className="qa-icon">
+            <Fuel size={16} />
+          </span>
+          <span>
+            <span className="qa-title">Isi BBM</span>
+            <span className="qa-sub">Konsumsi & biaya</span>
           </span>
         </button>
         <button className="quick-action" onClick={onAddService}>
@@ -303,8 +323,8 @@ export function Dashboard({
               <Wallet size={17} />
             </span>
             <div>
-              <p className="stat-value">{formatIDR(totalSpend)}</p>
-              <p className="stat-label">Total biaya servis</p>
+              <p className="stat-value">{formatIDR(totalSpend + fuel.totalCost)}</p>
+              <p className="stat-label">Biaya servis + BBM</p>
             </div>
           </div>
         </div>

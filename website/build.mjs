@@ -167,10 +167,10 @@ const html = `<!doctype html>
           <div class="feature__copy">
             <p class="feature__no">03</p>
             <h3>Riwayat dan data milikmu.</h3>
-            <p>Servis, biaya, dan perjalanan tersimpan sebagai riwayat. Ekspor ke satu berkas JSON, impor lagi kapan saja. Tidak ada akun dan tidak ada server.</p>
+            <p>Servis, BBM, biaya, dan perjalanan tersimpan sebagai riwayat. Ekspor JSON untuk cadangan, atau CSV untuk dibuka di spreadsheet. Tidak ada akun dan tidak ada server.</p>
             <div class="chips">
               <span class="chip chip--ok">Tanpa akun</span>
-              <span class="chip chip--ok">Ekspor JSON</span>
+              <span class="chip chip--ok">Ekspor CSV</span>
             </div>
           </div>
         </article>
@@ -228,6 +228,10 @@ const html = `<!doctype html>
           <details>
             <summary>Data hilang saat memasang versi baru?</summary>
             <p>Tidak, selama kuncinya sama. Tetap ekspor JSON kalau ingin cadangan.</p>
+          </details>
+          <details>
+            <summary>Konsumsi BBM dihitung bagaimana?</summary>
+            <p>Kilometer sejak pengisian sebelumnya dibagi liter pengisian terakhir. Isi sampai penuh supaya angkanya akurat.</p>
           </details>
           <details>
             <summary>GPS tetap jalan saat layar mati?</summary>

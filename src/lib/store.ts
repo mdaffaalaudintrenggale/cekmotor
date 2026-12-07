@@ -3,6 +3,7 @@ import { STORAGE_KEY, defaultPartsFor } from './constants'
 import { createEmptyData } from './seed'
 import type {
   AppData,
+  FuelLog,
   Motorcycle,
   MotorType,
   Part,
@@ -35,6 +36,9 @@ function loadInitialState(): AppData {
       if (isAppData(parsed)) {
         return {
           ...parsed,
+          fuelLogs: Array.isArray((parsed as Partial<AppData>).fuelLogs)
+            ? ((parsed as Partial<AppData>).fuelLogs as FuelLog[])
+            : [],
           activeMotorId:
             parsed.activeMotorId ??
             (parsed.motorcycles.length > 0 ? parsed.motorcycles[0].id : null),
@@ -254,6 +258,37 @@ export const actions = {
     setState((prev) => ({ ...prev, services: prev.services.filter((s) => s.id !== id) }))
   },
 
+  addFuelLog(input: {
+    motorId: string
+    date: string
+    odometer: number
+    liters: number
+    cost: number
+    note?: string
+  }): void {
+    const log: FuelLog = {
+      id: uid(),
+      motorId: input.motorId,
+      date: input.date,
+      odometer: Math.max(0, Math.round(input.odometer)),
+      liters: Math.max(0, Math.round(input.liters * 100) / 100),
+      cost: Math.max(0, Math.round(input.cost)),
+      note: input.note?.trim() || undefined,
+    }
+
+    setState((prev) => ({
+      ...prev,
+      fuelLogs: [log, ...prev.fuelLogs],
+      motorcycles: prev.motorcycles.map((motor) =>
+        motor.id === input.motorId ? touchMotorOdometer(motor, log.odometer) : motor,
+      ),
+    }))
+  },
+
+  deleteFuelLog(id: string): void {
+    setState((prev) => ({ ...prev, fuelLogs: prev.fuelLogs.filter((log) => log.id !== id) }))
+  },
+
   addTrip(input: {
     motorId: string
     startedAt: string
@@ -310,6 +345,7 @@ export const actions = {
     setState(() => ({
       ...createEmptyData(),
       ...incoming,
+      fuelLogs: Array.isArray(incoming.fuelLogs) ? incoming.fuelLogs : [],
       version: 1,
       activeMotorId:
         incoming.activeMotorId ?? (incoming.motorcycles[0]?.id ?? null),

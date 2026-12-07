@@ -4,17 +4,17 @@
       "id": "montorcheck",
       "name": "MontorCheck",
       "tagline": "Cek sparepart, pantau kilometer, rekam rute GPS.",
-      "description": "Aplikasi untuk mencatat perawatan motor. Jadwal ganti oli dan sparepart dihitung dari kilometer sekaligus dari bulan, jadi kelihatan mana yang sudah lewat. Ada juga GPS untuk merekam perjalanan. Semua data disimpan di HP; tidak perlu akun dan tidak ada server.",
+      "description": "Aplikasi untuk mencatat perawatan motor. Jadwal ganti oli dan sparepart dihitung dari kilometer sekaligus dari bulan. Catatan BBM menghitung konsumsi km/L dan biaya per kilometer. Ada juga GPS untuk merekam perjalanan. Semua data disimpan di HP; tidak perlu akun dan tidak ada server.",
       "category": "Perawatan",
       "status": "available",
-      "version": "1.0.6",
-      "build": 7,
-      "updated": "2026-12-03",
-      "sizeBytes": 4792872,
+      "version": "1.1.1",
+      "build": 8,
+      "updated": "2026-12-07",
+      "sizeBytes": 4796968,
       "minAndroid": "7.0 (API 24)",
       "targetAndroid": "16 (API 36)",
       "packageId": "id.montorcheck.app",
-      "sha256": "2CBFC69FE66D031335A77B0922D512CF50DE46595F74EB4006D09B585CBC4F60",
+      "sha256": "CD2214A369E4DEE85B646BDF8AB9D549D5986B011532510996DC9A82F0E639B6",
       "apkUrl": "https://raw.githubusercontent.com/mdaffaalaudintrenggale/cekmotor/main/MontorCheck.apk",
       "icon": "assets/icon.png",
       "accent": "#c8f751",
@@ -41,6 +41,16 @@
         { "name": "Status jaringan", "why": "Memberi tahu kalau peta gagal dimuat.", "required": true }
       ],
       "changelog": [
+        {
+          "version": "1.1.1",
+          "date": "7 Des 2026",
+          "notes": [
+            "Catatan BBM: isi liter dan harga, lalu lihat konsumsi km/L serta biaya per kilometer tiap pengisian.",
+            "Ringkasan biaya operasional di dashboard menggabungkan servis dan BBM, lengkap dengan rata-rata km/L.",
+            "Tab BBM di Riwayat dengan detail volume, harga per liter, konsumsi, dan biaya per km.",
+            "Ekspor CSV berisi catatan servis dan BBM, siap dibuka di Excel atau Google Sheets."
+          ]
+        },
         {
           "version": "1.0.6",
           "date": "3 Des 2026",

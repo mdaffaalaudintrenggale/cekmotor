@@ -3,6 +3,7 @@ import {
   Calendar,
   ChevronRight,
   Clock,
+  Fuel,
   Gauge,
   MapPin,
   Navigation,
@@ -17,18 +18,20 @@ import {
 import { MapView } from '../components/MapView'
 import { ConfirmSheet, EmptyState, Sheet, useToast } from '../components/ui'
 import { actions, useActiveMotor, useAppData } from '../lib/store'
-import type { ServiceRecord, Trip } from '../lib/types'
+import type { FuelLog, ServiceRecord, Trip } from '../lib/types'
+import type { FuelEntryStats } from '../lib/utils'
 import {
   formatDateTime,
   formatDistance,
   formatDuration,
   formatIDR,
   formatNumber,
+  getFuelSummary,
   getPartStats,
 } from '../lib/utils'
 
-type Tab = 'trips' | 'services'
-type DeleteTarget = { kind: 'trip' | 'service'; id: string } | null
+type Tab = 'trips' | 'services' | 'fuel'
+type DeleteTarget = { kind: 'trip' | 'service' | 'fuel'; id: string } | null
 
 export function History() {
   const data = useAppData()
@@ -38,6 +41,7 @@ export function History() {
   const [tab, setTab] = useState<Tab>('trips')
   const [tripDetailId, setTripDetailId] = useState<string | null>(null)
   const [serviceDetailId, setServiceDetailId] = useState<string | null>(null)
+  const [fuelDetailId, setFuelDetailId] = useState<string | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null)
 
   const trips = useMemo(() => {
@@ -57,8 +61,22 @@ export function History() {
   const totalDistance = trips.reduce((sum, trip) => sum + trip.distanceKm, 0)
   const totalSpend = services.reduce((sum, service) => sum + service.cost, 0)
 
+  const fuelLogs = useMemo(() => {
+    if (!motor) return []
+    return data.fuelLogs
+      .filter((log) => log.motorId === motor.id)
+      .sort(
+        (a, b) =>
+          new Date(b.date).getTime() - new Date(a.date).getTime() || b.odometer - a.odometer,
+      )
+  }, [data.fuelLogs, motor])
+
+  const fuelSummary = useMemo(() => getFuelSummary(fuelLogs), [fuelLogs])
+
   const tripDetail = trips.find((trip) => trip.id === tripDetailId) ?? null
   const serviceDetail = services.find((service) => service.id === serviceDetailId) ?? null
+  const fuelDetail = fuelLogs.find((log) => log.id === fuelDetailId) ?? null
+  const fuelDetailStats = fuelDetail ? fuelSummary.byId[fuelDetail.id] ?? null : null
 
   if (!motor) {
     return (
@@ -76,6 +94,10 @@ export function History() {
       actions.deleteTrip(deleteTarget.id)
       setTripDetailId(null)
       toast('Perjalanan dihapus', 'info')
+    } else if (deleteTarget.kind === 'fuel') {
+      actions.deleteFuelLog(deleteTarget.id)
+      setFuelDetailId(null)
+      toast('Catatan BBM dihapus', 'info')
     } else {
       actions.deleteService(deleteTarget.id)
       setServiceDetailId(null)
@@ -107,8 +129,10 @@ export function History() {
             <Wallet size={17} />
           </span>
           <div>
-            <p className="stat-value">{formatIDR(totalSpend)}</p>
-            <p className="stat-label">{services.length} catatan servis</p>
+            <p className="stat-value">{formatIDR(totalSpend + fuelSummary.totalCost)}</p>
+            <p className="stat-label">
+              {services.length} servis · {fuelLogs.length} isi BBM
+            </p>
           </div>
         </div>
       </div>
@@ -122,6 +146,12 @@ export function History() {
           onClick={() => setTab('services')}
         >
           Servis ({services.length})
+        </button>
+        <button
+          className={`tab ${tab === 'fuel' ? 'active' : ''}`}
+          onClick={() => setTab('fuel')}
+        >
+          BBM ({fuelLogs.length})
         </button>
       </div>
 
@@ -212,6 +242,83 @@ export function History() {
             )}
           </div>
         )}
+        {tab === 'fuel' && (
+          <>
+            {fuelSummary.count > 1 && (
+              <div
+                className="card"
+                style={{
+                  marginBottom: 8,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                }}
+              >
+                <div>
+                  <p className="db-label">Rata-rata konsumsi</p>
+                  <p className="db-value">
+                    {fuelSummary.avgKmPerLiter !== null
+                      ? `${formatNumber(fuelSummary.avgKmPerLiter, 1)} km/L`
+                      : '—'}
+                  </p>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <p className="db-label">Biaya per km</p>
+                  <p className="db-value">
+                    {fuelSummary.costPerKm !== null
+                      ? formatIDR(Math.round(fuelSummary.costPerKm))
+                      : '—'}
+                  </p>
+                </div>
+              </div>
+            )}
+            <div className="timeline">
+              {fuelLogs.map((log, index) => {
+                const entry = fuelSummary.byId[log.id]
+                return (
+                  <button
+                    key={log.id}
+                    className="timeline-item"
+                    onClick={() => setFuelDetailId(log.id)}
+                  >
+                    <span className="timeline-rail">
+                      <span className="timeline-dot trip" />
+                      {index < fuelLogs.length - 1 && <span className="timeline-line" />}
+                    </span>
+                    <span className="timeline-card">
+                      <span className="tc-top">
+                        <span className="tc-title">
+                          <Fuel size={12} style={{ color: 'var(--lime)' }} />
+                          Isi BBM
+                        </span>
+                        <span className="tc-date">{formatDateTime(log.date)}</span>
+                      </span>
+                      <span className="tc-sub">
+                        <span>{formatNumber(log.liters, log.liters % 1 === 0 ? 0 : 1)} L</span>
+                        <span>
+                          {entry?.kmPerLiter
+                            ? `${formatNumber(entry.kmPerLiter, 1)} km/L`
+                            : 'konsumsi belum terukur'}
+                        </span>
+                      </span>
+                      <span className="tc-foot">
+                        <span>{formatNumber(log.odometer)} km</span>
+                        <span className="tc-cost">{formatIDR(log.cost)}</span>
+                      </span>
+                    </span>
+                  </button>
+                )
+              })}
+              {fuelLogs.length === 0 && (
+                <EmptyState
+                  icon={<Fuel size={22} />}
+                  title="Belum ada catatan BBM"
+                  description="Catat pengisian dari dashboard untuk melihat konsumsi km/L dan biaya per kilometer."
+                />
+              )}
+            </div>
+          </>
+        )}
       </div>
 
       <Sheet
@@ -262,15 +369,47 @@ export function History() {
         {serviceDetail && <ServiceDetail service={serviceDetail} />}
       </Sheet>
 
+      <Sheet
+        open={Boolean(fuelDetail)}
+        onClose={() => setFuelDetailId(null)}
+        title="Detail isi BBM"
+        subtitle={fuelDetail ? formatDateTime(fuelDetail.date) : undefined}
+        footer={
+          fuelDetail ? (
+            <>
+              <button className="btn btn-ghost" onClick={() => setFuelDetailId(null)}>
+                Tutup
+              </button>
+              <button
+                className="btn btn-danger"
+                onClick={() => setDeleteTarget({ kind: 'fuel', id: fuelDetail.id })}
+              >
+                <Trash2 size={15} /> Hapus
+              </button>
+            </>
+          ) : undefined
+        }
+      >
+        {fuelDetail && <FuelDetail log={fuelDetail} stats={fuelDetailStats} />}
+      </Sheet>
+
       <ConfirmSheet
         open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
-        title={deleteTarget?.kind === 'trip' ? 'Hapus perjalanan?' : 'Hapus catatan servis?'}
+        title={
+          deleteTarget?.kind === 'trip'
+            ? 'Hapus perjalanan?'
+            : deleteTarget?.kind === 'fuel'
+              ? 'Hapus catatan BBM?'
+              : 'Hapus catatan servis?'
+        }
         message={
           deleteTarget?.kind === 'trip'
             ? 'Perjalanan akan dihapus dari riwayat. Odometer tidak dikurangi.'
-            : 'Catatan servis akan dihapus. Interval sparepart yang sudah di-reset tidak berubah.'
+            : deleteTarget?.kind === 'fuel'
+              ? 'Catatan BBM akan dihapus. Odometer dan catatan servis tidak berubah.'
+              : 'Catatan servis akan dihapus. Interval sparepart yang sudah di-reset tidak berubah.'
         }
       />
     </div>
@@ -440,6 +579,91 @@ function ServiceDetail({ service }: { service: ServiceRecord }) {
           <p className="db-value">{service.items.length} item</p>
         </div>
       </div>
+    </div>
+  )
+}
+
+function FuelDetail({ log, stats }: { log: FuelLog; stats: FuelEntryStats | null }) {
+  const pricePerLiter = log.liters > 0 ? log.cost / log.liters : null
+
+  return (
+    <div className="sheet-body">
+      <div className="detail-hero">
+        <span
+          className="part-icon"
+          style={{ color: 'var(--lime)', background: 'var(--lime-soft)', width: 44, height: 44 }}
+        >
+          <Fuel size={19} />
+        </span>
+        <div style={{ flex: 1 }}>
+          <p style={{ fontSize: 14, fontWeight: 700 }}>Isi BBM</p>
+          <p className="hint" style={{ marginTop: 3 }}>
+            {formatDateTime(log.date)} · {formatNumber(log.odometer)} km
+          </p>
+        </div>
+      </div>
+
+      <div className="card" style={{ padding: 14 }}>
+        <p className="db-label">
+          <Wallet size={11} /> Total bayar
+        </p>
+        <p className="big-numbers" style={{ marginTop: 3 }}>
+          <span className="bn-value" style={{ fontSize: 26 }}>
+            {formatIDR(log.cost)}
+          </span>
+        </p>
+      </div>
+
+      <div className="detail-grid">
+        <div className="detail-box">
+          <p className="db-label">
+            <Fuel size={10} /> Volume
+          </p>
+          <p className="db-value">
+            {formatNumber(log.liters, log.liters % 1 === 0 ? 0 : 1)} L
+          </p>
+        </div>
+        <div className="detail-box">
+          <p className="db-label">
+            <Wallet size={10} /> Harga per liter
+          </p>
+          <p className="db-value">
+            {pricePerLiter !== null ? formatIDR(Math.round(pricePerLiter)) : '—'}
+          </p>
+        </div>
+        <div className="detail-box">
+          <p className="db-label">
+            <Gauge size={10} /> Konsumsi
+          </p>
+          <p className="db-value">
+            {stats?.kmPerLiter ? `${formatNumber(stats.kmPerLiter, 1)} km/L` : '—'}
+          </p>
+        </div>
+        <div className="detail-box">
+          <p className="db-label">
+            <TrendingUp size={10} /> Biaya per km
+          </p>
+          <p className="db-value">
+            {stats?.costPerKm !== null && stats?.costPerKm !== undefined
+              ? formatIDR(Math.round(stats.costPerKm))
+              : '—'}
+          </p>
+        </div>
+      </div>
+
+      {stats?.segmentKm !== null && stats?.segmentKm !== undefined && (
+        <div className="info-banner">
+          <Navigation size={15} />
+          <span>Menempuh {formatDistance(stats.segmentKm)} sejak pengisian sebelumnya.</span>
+        </div>
+      )}
+
+      {log.note && (
+        <div className="info-banner">
+          <Calendar size={15} />
+          <span>{log.note}</span>
+        </div>
+      )}
     </div>
   )
 }

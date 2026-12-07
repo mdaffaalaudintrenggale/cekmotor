@@ -51,6 +51,16 @@ export interface ServiceRecord {
   note?: string
 }
 
+export interface FuelLog {
+  id: string
+  motorId: string
+  date: string
+  odometer: number
+  liters: number
+  cost: number
+  note?: string
+}
+
 export type LatLng = [number, number]
 
 export interface Trip {
@@ -76,6 +86,7 @@ export interface AppData {
   activeMotorId: string | null
   parts: Part[]
   services: ServiceRecord[]
+  fuelLogs: FuelLog[]
   trips: Trip[]
   settings: Settings
 }

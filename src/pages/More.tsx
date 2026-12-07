@@ -5,6 +5,7 @@ import {
   Bike,
   ChevronRight,
   Download,
+  FileSpreadsheet,
   Info,
   Plus,
   ShieldCheck,
@@ -83,6 +84,55 @@ export function More({
   function handleExport() {
     downloadFile(`montorcheck-${toISODate()}.json`, JSON.stringify(data, null, 2))
     toast('Data berhasil diekspor')
+  }
+
+  function handleExportCsv() {
+    const motorName = (id: string) => {
+      const found = data.motorcycles.find((motor) => motor.id === id)
+      return found ? motorTitle(found) : ''
+    }
+    const header = [
+      'Motor',
+      'Jenis',
+      'Tanggal',
+      'Odometer (km)',
+      'Liter',
+      'Biaya (Rp)',
+      'Keterangan',
+    ]
+    const rows: Array<Array<string | number>> = [
+      ...data.services.map((service) => [
+        motorName(service.motorId),
+        'Servis',
+        service.date,
+        service.odometer,
+        '',
+        service.cost,
+        [service.place, service.items.map((item) => item.name).join(', '), service.note]
+          .filter(Boolean)
+          .join(' - '),
+      ]),
+      ...data.fuelLogs.map((log) => [
+        motorName(log.motorId),
+        'BBM',
+        log.date,
+        log.odometer,
+        log.liters,
+        log.cost,
+        log.note ?? '',
+      ]),
+    ].sort((a, b) => String(b[2]).localeCompare(String(a[2])))
+
+    const cell = (value: string | number) => {
+      const text = String(value)
+      return /[";\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+    }
+    const csv =
+      '\uFEFF' +
+      [header, ...rows].map((row) => row.map(cell).join(';')).join('\r\n')
+
+    downloadFile(`montorcheck-${toISODate()}.csv`, csv, 'text/csv;charset=utf-8')
+    toast('CSV diekspor · bisa dibuka di Excel atau Google Sheets')
   }
 
   async function handleImportFile(file: File | null) {
@@ -302,6 +352,16 @@ export function More({
             </span>
             <ChevronRight size={15} className="chev" />
           </button>
+          <button className="menu-item" onClick={handleExportCsv}>
+            <span className="mi-icon">
+              <FileSpreadsheet size={16} />
+            </span>
+            <span className="mi-main">
+              <span className="mi-title">Ekspor CSV</span>
+              <span className="mi-sub">Servis dan BBM untuk spreadsheet</span>
+            </span>
+            <ChevronRight size={15} className="chev" />
+          </button>
           <button className="menu-item danger" onClick={() => setDataAction({ kind: 'clear' })}>
             <span className="mi-icon">
               <Trash2 size={16} />
@@ -396,9 +456,9 @@ export function More({
           >
             <Sparkles size={20} />
           </span>
-          <p style={{ fontSize: 13, fontWeight: 700 }}>MontorCheck v1.0</p>
+          <p style={{ fontSize: 13, fontWeight: 700 }}>MontorCheck v1.1.1</p>
           <p className="hint" style={{ marginTop: 3 }}>
-            Cek sparepart, pantau kilometer, rekam perjalanan.
+            Cek sparepart, pantau kilometer, catat BBM, rekam perjalanan.
           </p>
           <p className="hint" style={{ marginTop: 8, fontSize: 9.5 }}>
             Data disimpan lokal di perangkat kamu. Ekspor berkala untuk cadangan.

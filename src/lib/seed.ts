@@ -8,6 +8,7 @@ export function createEmptyData(): AppData {
     activeMotorId: null,
     parts: [],
     services: [],
+    fuelLogs: [],
     trips: [],
     settings: { notifications: false, lastNotified: null },
   }

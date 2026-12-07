@@ -1,4 +1,4 @@
-import type { LatLng, Motorcycle, Part, PartStats, PartStatus } from './types'
+import type { FuelLog, LatLng, Motorcycle, Part, PartStats, PartStatus } from './types'
 
 export function uid(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -193,8 +193,12 @@ export function motorTitle(motor: Motorcycle): string {
   return `${motor.brand} ${motor.model}`.trim()
 }
 
-export function downloadFile(filename: string, content: string): void {
-  const blob = new Blob([content], { type: 'application/json' })
+export function downloadFile(
+  filename: string,
+  content: string,
+  mime = 'application/json',
+): void {
+  const blob = new Blob([content], { type: mime })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
@@ -203,6 +207,72 @@ export function downloadFile(filename: string, content: string): void {
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export interface FuelEntryStats {
+  log: FuelLog
+  segmentKm: number | null
+  kmPerLiter: number | null
+  costPerKm: number | null
+}
+
+export interface FuelSummary {
+  entries: FuelEntryStats[]
+  byId: Record<string, FuelEntryStats>
+  count: number
+  totalLiters: number
+  totalCost: number
+  distanceKm: number
+  avgKmPerLiter: number | null
+  costPerKm: number | null
+}
+
+/** Konsumsi dihitung dari jarak sejak pengisian sebelumnya dibagi liter pengisian ini. */
+export function getFuelSummary(logs: FuelLog[]): FuelSummary {
+  const sorted = [...logs].sort(
+    (a, b) =>
+      a.odometer - b.odometer ||
+      new Date(a.date).getTime() - new Date(b.date).getTime(),
+  )
+
+  const entries: FuelEntryStats[] = []
+  let totalLiters = 0
+  let totalCost = 0
+
+  sorted.forEach((log, index) => {
+    const previous = index > 0 ? sorted[index - 1] : null
+    const segmentKm = previous ? Math.max(0, log.odometer - previous.odometer) : null
+    const kmPerLiter =
+      segmentKm !== null && segmentKm > 0 && log.liters > 0
+        ? segmentKm / log.liters
+        : null
+    const costPerKm =
+      segmentKm !== null && segmentKm > 0 ? log.cost / segmentKm : null
+
+    totalLiters += log.liters
+    totalCost += log.cost
+    entries.push({ log, segmentKm, kmPerLiter, costPerKm })
+  })
+
+  const distanceKm =
+    sorted.length > 1
+      ? Math.max(0, sorted[sorted.length - 1].odometer - sorted[0].odometer)
+      : 0
+  const measuredLiters = entries
+    .slice(1)
+    .reduce((sum, entry) => sum + entry.log.liters, 0)
+
+  return {
+    entries,
+    byId: Object.fromEntries(entries.map((entry) => [entry.log.id, entry])),
+    count: sorted.length,
+    totalLiters,
+    totalCost,
+    distanceKm,
+    avgKmPerLiter:
+      distanceKm > 0 && measuredLiters > 0 ? distanceKm / measuredLiters : null,
+    costPerKm: distanceKm > 0 ? totalCost / distanceKm : null,
+  }
 }
 
 export function supportGeolocation(): boolean {
