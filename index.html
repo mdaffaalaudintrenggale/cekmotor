@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CekSepedah 1.2.0: catatan perawatan motor</title>
+  <meta name="description" content="CekSepedah 1.2.0: jadwal sparepart dari kilometer dan bulan, pengingat dokumen dan surat, ringkasan bulanan, riwayat servis dan BBM, serta ekspor rute GPX. Unduh APK langsung." />
+  <meta name="theme-color" content="#070a0f" />
+  <link rel="icon" href="assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&family=Wix+Madefor+Text:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#unduh">Langsung ke unduhan</a>
+
+  <header class="nav">
+    <div class="container nav__row">
+      <a class="nav__mark" href="#atas">CekSepedah</a>
+      <nav class="nav__links" aria-label="Halaman">
+        <a href="#fitur">Fitur</a>
+        <a href="#unduh">Unduh</a>
+        <a href="#tanya">Tanya</a>
+        <a class="nav__cta" href="https://raw.githubusercontent.com/mdaffaalaudintrenggale/cekmotor/main/CekSepedah.apk" download>Unduh APK</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="atas">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <h1>Rawat motor tanpa lupa.</h1>
+          <p class="lead hero__lead">Jadwal oli, CVT, rem, dan ban dihitung dari kilometer motormu sendiri. Masa berlaku surat kendaraan diingatkan sebelum habis.</p>
+          <div class="hero__actions">
+            <a class="btn" href="https://raw.githubusercontent.com/mdaffaalaudintrenggale/cekmotor/main/CekSepedah.apk" download>Unduh APK</a>
+            <a class="btn btn--ghost" href="#fitur">Lihat fitur</a>
+          </div>
+          <p class="hero__specs">Versi 1.2.0. APK 4,6 MB. Android 7.0+.</p>
+        </div>
+        <figure class="panel hero__media">
+          <img src="assets/shot-dashboard.webp" alt="Odometer, skor kesehatan, dan sparepart yang perlu perhatian" width="1080" height="2400" />
+          <figcaption><span>Dashboard</span><span>Skor dan status sparepart</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="fitur">
+      <div class="container">
+        <div class="section__head">
+          <h2>Yang dihitung aplikasi.</h2>
+          <p>Tiga layar yang dipakai tiap minggu.</p>
+        </div>
+
+        <article class="feature">
+          <figure class="panel feature__media">
+            <img src="assets/shot-sparepart.webp" alt="Daftar sparepart dengan status aman, segera, dan terlambat" width="1080" height="2400" />
+            <figcaption><span>Daftar sparepart</span><span>Status per item</span></figcaption>
+          </figure>
+          <div class="feature__copy">
+            <p class="feature__no">01</p>
+            <h3>Dua batas, satu jadwal.</h3>
+            <p>Oli mesin 3.000 km atau 3 bulan, V-belt 24.000 km atau 24 bulan. Yang lebih dulu tiba dipakai, lalu jadwal berikutnya dihitung ulang setelah servis dicatat.</p>
+            <p>Masa berlaku STNK, pajak, ganti plat, asuransi, dan SIM punya pengingat sendiri, dengan status Berlaku, Segera, dan Kedaluwarsa.</p>
+            <div class="chips">
+              <span class="chip chip--ok">Aman</span>
+              <span class="chip chip--soon">Segera</span>
+              <span class="chip chip--late">Terlambat</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature feature--flip">
+          <figure class="panel feature__media">
+            <img src="assets/shot-ride.webp" alt="Peta GPS Ride dengan lokasi aktif, statistik perjalanan, dan tombol mulai" width="1080" height="2400" />
+            <figcaption><span>GPS Ride</span><span>Rekaman latar belakang</span></figcaption>
+          </figure>
+          <div class="feature__copy">
+            <p class="feature__no">02</p>
+            <h3>Terekam walau layar mati.</h3>
+            <p>Tekan mulai lalu taruh HP di kantong. Layanan latar depan terus mengambil titik GPS, dan pop-up muncul saat perjalanan mulai dan selesai.</p>
+            <p>Jarak, kecepatan, dan durasi ikut di notifikasi. Kalau sinyal hilang, kilometer bisa ditambah manual.</p>
+          </div>
+        </article>
+
+        <article class="feature">
+          <figure class="panel feature__media">
+            <img src="assets/shot-lainnya.webp" alt="Pengaturan: multi motor, pengingat, dan ekspor data" width="1080" height="2400" />
+            <figcaption><span>Pengaturan</span><span>Data di HP</span></figcaption>
+          </figure>
+          <div class="feature__copy">
+            <p class="feature__no">03</p>
+            <h3>Riwayat, rute, dan data milikmu.</h3>
+            <p>Servis, BBM, biaya, dan perjalanan tersimpan sebagai riwayat. Ringkasan bulanan merangkum jarak dan pengeluaran enam bulan terakhir, rute perjalanan bisa diekspor jadi GPX, dan data cadangan tersedia dalam JSON atau CSV. Tidak ada akun dan tidak ada server.</p>
+            <div class="chips">
+              <span class="chip chip--ok">Tanpa akun</span>
+              <span class="chip chip--ok">Ekspor GPX</span>
+              <span class="chip chip--ok">Ekspor CSV</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="unduh">
+      <div class="container download">
+        <div class="download__copy">
+          <h2>Unduh</h2>
+          <p>APK yang ditandatangani. Pasang di atas versi lama tanpa menghapus catatan.</p>
+          <ol class="steps">
+            <li>Ketuk Unduh APK dan tunggu berkasnya selesai.</li>
+            <li>Buka dari notifikasi atau aplikasi Files.</li>
+            <li>Izinkan pemasangan dari sumber ini kalau diminta, lalu pilih Instal.</li>
+          </ol>
+        </div>
+
+        <div class="apk">
+          <div class="apk__head">
+            <h3>CekSepedah 1.2.0</h3>
+            <span class="apk__state">Siap dipasang</span>
+          </div>
+          <dl class="apk__rows">
+            <div class="apk__row"><dt>Berkas</dt><dd>CekSepedah-1.2.0.apk</dd></div>
+            <div class="apk__row"><dt>Versi</dt><dd>1.2.0, build 9</dd></div>
+            <div class="apk__row"><dt>Tanggal</dt><dd>25 Desember 2026</dd></div>
+            <div class="apk__row"><dt>Ukuran</dt><dd>4,6 MB</dd></div>
+            <div class="apk__row"><dt>Android</dt><dd>7.0 (API 24) ke atas</dd></div>
+            <div class="apk__row apk__sha"><dt>SHA-256</dt><dd>728a9450084258ecbde5084282b796e15a6956eb9db646a012b8b4b82b5ea982</dd></div>
+          </dl>
+          <div class="apk__act">
+            <a class="btn btn--wide" href="https://raw.githubusercontent.com/mdaffaalaudintrenggale/cekmotor/main/CekSepedah.apk" download>Unduh APK</a>
+            <p class="apk__note">Tidak perlu daftar akun di situs ini. Motor didaftarkan di layar awal aplikasi.</p>
+          </div>
+          <div class="apk__foot">
+            <img class="qr" src="data:image/png;base64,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" alt="Kode QR menuju berkas APK CekSepedah 1.2.0" width="88" height="88" />
+            <p class="apk__note">Pindai untuk mengunduh dari HP. Berkas diambil dari repositori GitHub proyek ini.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tanya">
+      <div class="container">
+        <div class="section__head">
+          <h2>Tanya</h2>
+          <p>Sebelum memasang.</p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Apa yang baru di versi 1.2.0?</summary>
+            <p>Nama baru CekSepedah, pengingat masa berlaku dokumen, ekspor rute GPX dari Riwayat, dan ringkasan bulanan enam bulan di dashboard. Data dari versi lama tetap terbawa saat update.</p>
+          </details>
+          <details>
+            <summary>Perlu daftar akun?</summary>
+            <p>Tidak. Situs ini hanya tempat mengunduh. Setelah terpasang, aplikasi meminta kamu menambah motor sendiri.</p>
+          </details>
+          <details>
+            <summary>Dokumen apa saja yang diingatkan?</summary>
+            <p>STNK, pajak kendaraan, ganti plat, asuransi, SIM, dan dokumen lain. Status Segera muncul 30 hari sebelum tanggal berlaku, lalu Kedaluwarsa setelah lewat. SIM dan dokumen pribadi bisa ditandai berlaku untuk semua motor.</p>
+          </details>
+          <details>
+            <summary>Data hilang saat memasang versi baru?</summary>
+            <p>Tidak, selama kuncinya sama. CekSepedah memakai kunci penyimpanan dan kunci rilis yang sama dengan MontorCheck. Tetap ekspor JSON kalau ingin cadangan.</p>
+          </details>
+          <details>
+            <summary>Konsumsi BBM dihitung bagaimana?</summary>
+            <p>Kilometer sejak pengisian sebelumnya dibagi liter pengisian terakhir. Isi sampai penuh supaya angkanya akurat.</p>
+          </details>
+          <details>
+            <summary>GPS tetap jalan saat layar mati?</summary>
+            <p>Ya, lewat layanan latar depan. Izinkan pengecualian penghemat baterai sekali saat mulai merekam.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="rilis">
+      <div class="container">
+        <div class="section__head">
+          <h2>Catatan rilis</h2>
+          <p>Yang berubah di tiap versi.</p>
+        </div>
+        <div class="releases">
+          <article class="release">
+          <div>
+            <h3>Versi 1.2.0</h3>
+            <p class="release__date">25 Des 2026</p>
+          </div>
+          <ul>
+            <li>Nama baru: CekSepedah. Data, pengaturan, dan kunci tanda tangan tetap sama, jadi update menimpa versi lama tanpa menghapus catatan.</li>
+            <li>Pengingat dokumen: STNK, pajak kendaraan, ganti plat, asuransi, SIM, dan dokumen lain. Status Berlaku, Segera (30 hari), dan Kedaluwarsa tampil di dashboard, halaman Dokumen &amp; surat, dan lonceng pengingat.</li>
+            <li>Ekspor rute GPX dari detail perjalanan di Riwayat, siap dibuka di OsmAnd, Google Earth, atau Strava.</li>
+          </ul>
+        </article>
+<article class="release">
+          <div>
+            <h3>Versi 1.1.1</h3>
+            <p class="release__date">7 Des 2026</p>
+          </div>
+          <ul>
+            <li>Catatan BBM: isi liter dan harga, lalu lihat konsumsi km/L serta biaya per kilometer tiap pengisian.</li>
+          </ul>
+        </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <p class="footer__mark">CekSepedah</p>
+          <p class="footer__note">Dibuat untuk dipakai sendiri. APK ditandatangani dengan kunci rilis yang sama sejak versi pertama, jadi versi baru bisa menimpa versi lama tanpa menghapus data.</p>
+        </div>
+        <nav class="footer__links" aria-label="Tautan kaki">
+          <a href="#fitur">Fitur</a>
+          <a href="#unduh">Unduh</a>
+          <a href="#tanya">Tanya</a>
+          <a href="https://raw.githubusercontent.com/mdaffaalaudintrenggale/cekmotor/main/CekSepedah.apk" download>Berkas APK</a>
+        </nav>
+      </div>
+      <p class="footer__meta">CekSepedah 2026. Pembaruan 25 Desember 2026.</p>
+    </div>
+  </footer>
+</body>
+</html>
