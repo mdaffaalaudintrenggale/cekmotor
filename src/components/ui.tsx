@@ -10,6 +10,7 @@ import {
 import { createPortal } from 'react-dom'
 import {
   AlertCircle,
+  ArrowLeft,
   Bell,
   Check,
   CheckCircle2,
@@ -230,21 +231,30 @@ export function PageHeader({
   title,
   onBell,
   onAvatar,
+  onBack,
   hasAlerts = false,
-  avatarLabel = 'MC',
+  avatarLabel = 'CS',
 }: {
   eyebrow: string
   title: string
   onBell: () => void
   onAvatar: () => void
+  onBack?: () => void
   hasAlerts?: boolean
   avatarLabel?: string
 }) {
   return (
     <header className="page-head">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h1 className="page-title">{title}</h1>
+      <div className="head-main">
+        {onBack && (
+          <button className="icon-btn" onClick={onBack} aria-label="Kembali">
+            <ArrowLeft size={18} />
+          </button>
+        )}
+        <div>
+          <p className="eyebrow">{eyebrow}</p>
+          <h1 className="page-title">{title}</h1>
+        </div>
       </div>
       <div className="head-actions">
         <button className="icon-btn" onClick={onBell} aria-label="Notifikasi">

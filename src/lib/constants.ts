@@ -1,7 +1,8 @@
-import type { PartCategory, MotorType } from './types'
+import type { DocumentKind, PartCategory, MotorType } from './types'
 
 export const STORAGE_KEY = 'montorcheck.data.v1'
-export const APP_NAME = 'MontorCheck'
+export const APP_NAME = 'CekSepedah'
+export const APP_VERSION = '1.2.0'
 export const APP_TAGLINE = 'Rawat motor, tanpa lupa.'
 
 export const CATEGORY_META: Record<
@@ -82,4 +83,71 @@ export const STATUS_META = {
   ok: { label: 'Aman', color: '#3DDC97', bg: 'rgba(61,220,151,.12)' },
   soon: { label: 'Segera', color: '#FFB84D', bg: 'rgba(255,184,77,.12)' },
   overdue: { label: 'Terlambat', color: '#FF6B6B', bg: 'rgba(255,107,107,.12)' },
+} as const
+
+export const DOCUMENT_META: Record<
+  DocumentKind,
+  { label: string; short: string; hint: string; color: string; bg: string; personal?: boolean }
+> = {
+  stnk: {
+    label: 'STNK',
+    short: 'STNK',
+    hint: 'Surat Tanda Nomor Kendaraan',
+    color: '#c8f751',
+    bg: 'rgba(200,247,81,.12)',
+  },
+  pajak: {
+    label: 'Pajak Kendaraan',
+    short: 'Pajak',
+    hint: 'Pajak tahunan kendaraan',
+    color: '#ffb84d',
+    bg: 'rgba(255,184,77,.13)',
+  },
+  plat: {
+    label: 'Ganti Plat',
+    short: 'Plat',
+    hint: 'Perpanjangan nomor polisi 5 tahun',
+    color: '#b58cff',
+    bg: 'rgba(181,140,255,.13)',
+  },
+  asuransi: {
+    label: 'Asuransi',
+    short: 'Asuransi',
+    hint: 'Polis asuransi kendaraan',
+    color: '#5aa9ff',
+    bg: 'rgba(90,169,255,.13)',
+  },
+  sim: {
+    label: 'SIM',
+    short: 'SIM',
+    hint: 'Surat Izin Mengemudi',
+    color: '#3ddc97',
+    bg: 'rgba(61,220,151,.13)',
+    personal: true,
+  },
+  lainnya: {
+    label: 'Lainnya',
+    short: 'Lainnya',
+    hint: 'Dokumen lain yang perlu diingat',
+    color: '#9aa7ba',
+    bg: 'rgba(154,167,186,.12)',
+    personal: true,
+  },
+}
+
+export const DOCUMENT_KIND_ORDER: DocumentKind[] = [
+  'stnk',
+  'pajak',
+  'plat',
+  'asuransi',
+  'sim',
+  'lainnya',
+]
+
+export const DOCUMENT_SOON_DAYS = 30
+
+export const DOC_STATUS_META = {
+  ok: { label: 'Berlaku', color: '#3DDC97', bg: 'rgba(61,220,151,.12)' },
+  soon: { label: 'Segera', color: '#FFB84D', bg: 'rgba(255,184,77,.12)' },
+  expired: { label: 'Kedaluwarsa', color: '#FF6B6B', bg: 'rgba(255,107,107,.12)' },
 } as const

@@ -1,4 +1,15 @@
-import type { FuelLog, LatLng, Motorcycle, Part, PartStats, PartStatus } from './types'
+import { DOCUMENT_SOON_DAYS } from './constants'
+import type {
+  AppData,
+  DocumentReminder,
+  DocumentStats,
+  FuelLog,
+  LatLng,
+  Motorcycle,
+  Part,
+  PartStats,
+  PartStatus,
+} from './types'
 
 export function uid(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -45,10 +56,17 @@ export function parseDate(value: string): Date {
   return Number.isNaN(d.getTime()) ? new Date(value) : d
 }
 
-export function formatDate(value: string, opts: 'short' | 'long' = 'short'): string {
+export function formatDate(value: string, opts: 'short' | 'medium' | 'long' = 'short'): string {
   const date = parseDate(value)
   if (opts === 'short') {
     return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+  }
+  if (opts === 'medium') {
+    return date.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
   }
   return date.toLocaleDateString('id-ID', {
     day: 'numeric',
@@ -271,6 +289,97 @@ export function getFuelSummary(logs: FuelLog[]): FuelSummary {
     distanceKm,
     avgKmPerLiter:
       distanceKm > 0 && measuredLiters > 0 ? distanceKm / measuredLiters : null,
+    costPerKm: distanceKm > 0 ? totalCost / distanceKm : null,
+  }
+}
+
+export function daysUntil(date: string, today: Date = new Date()): number {
+  const target = parseDate(date)
+  const start = new Date(target.getFullYear(), target.getMonth(), target.getDate())
+  const base = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  return Math.round((start.getTime() - base.getTime()) / 86400000)
+}
+
+export function getDocumentStats(doc: DocumentReminder, today: Date = new Date()): DocumentStats {
+  const daysLeft = daysUntil(doc.expiryDate, today)
+  const status: DocumentStats['status'] =
+    daysLeft < 0 ? 'expired' : daysLeft <= DOCUMENT_SOON_DAYS ? 'soon' : 'ok'
+  return { doc, daysLeft, status }
+}
+
+export function documentRemainingLabel(stats: DocumentStats): string {
+  if (stats.daysLeft < 0) return `Lewat ${Math.abs(stats.daysLeft)} hari`
+  if (stats.daysLeft === 0) return 'Hari ini'
+  if (stats.daysLeft === 1) return 'Besok'
+  return `${stats.daysLeft} hari lagi`
+}
+
+export interface MonthlySummary {
+  key: string
+  label: string
+  distanceKm: number
+  trips: number
+  services: number
+  serviceCost: number
+  fuelCount: number
+  fuelCost: number
+  fuelLiters: number
+  totalCost: number
+  costPerKm: number | null
+}
+
+export function monthKeyOf(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+}
+
+export function monthLabel(key: string): string {
+  const [year, month] = key.split('-').map(Number)
+  return new Date(year, month - 1, 1).toLocaleDateString('id-ID', {
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
+/** Kunci bulan terbaru lebih dulu: bulan ini, bulan lalu, dst. */
+export function getRecentMonthKeys(count: number, from: Date = new Date()): string[] {
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date(from.getFullYear(), from.getMonth() - index, 1)
+    return monthKeyOf(date)
+  })
+}
+
+export function getMonthlySummary(
+  data: AppData,
+  motorId: string,
+  key: string,
+): MonthlySummary {
+  const trips = data.trips.filter(
+    (trip) =>
+      trip.motorId === motorId && toISODate(new Date(trip.startedAt)).slice(0, 7) === key,
+  )
+  const services = data.services.filter(
+    (service) => service.motorId === motorId && service.date.slice(0, 7) === key,
+  )
+  const fuelLogs = data.fuelLogs.filter(
+    (log) => log.motorId === motorId && log.date.slice(0, 7) === key,
+  )
+
+  const distanceKm = trips.reduce((sum, trip) => sum + trip.distanceKm, 0)
+  const serviceCost = services.reduce((sum, service) => sum + service.cost, 0)
+  const fuelCost = fuelLogs.reduce((sum, log) => sum + log.cost, 0)
+  const totalCost = serviceCost + fuelCost
+
+  return {
+    key,
+    label: monthLabel(key),
+    distanceKm,
+    trips: trips.length,
+    services: services.length,
+    serviceCost,
+    fuelCount: fuelLogs.length,
+    fuelCost,
+    fuelLiters: fuelLogs.reduce((sum, log) => sum + log.liters, 0),
+    totalCost,
     costPerKm: distanceKm > 0 ? totalCost / distanceKm : null,
   }
 }

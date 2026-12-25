@@ -9,6 +9,7 @@ export function createEmptyData(): AppData {
     parts: [],
     services: [],
     fuelLogs: [],
+    documents: [],
     trips: [],
     settings: { notifications: false, lastNotified: null },
   }

@@ -168,6 +168,13 @@ a {
   margin-top: 3px;
 }
 
+.head-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .head-actions {
   display: flex;
   align-items: center;
@@ -611,6 +618,128 @@ a {
   height: 38px;
   border-radius: 12px;
   flex-shrink: 0;
+}
+
+.doc-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: linear-gradient(160deg, var(--surface-2), var(--surface));
+  text-align: left;
+  transition: 0.16s ease;
+}
+
+.doc-card:hover {
+  border-color: var(--border-strong);
+}
+
+.doc-card.is-expired {
+  border-color: rgba(255, 107, 107, 0.22);
+  background: linear-gradient(160deg, rgba(255, 107, 107, 0.06), var(--surface));
+}
+
+.month-card {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(90, 169, 255, 0.08), transparent 55%),
+    linear-gradient(160deg, var(--surface-2), var(--surface));
+  text-align: left;
+  transition: 0.16s ease;
+}
+
+.month-card:hover {
+  border-color: var(--border-strong);
+}
+
+.month-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.month-total {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.month-label {
+  font-size: 9.5px;
+  color: var(--faint);
+}
+
+.month-value {
+  font-size: 12.5px;
+  font-weight: 650;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.month-sub {
+  font-size: 9.5px;
+  color: var(--faint);
+  margin-top: 2px;
+}
+
+.month-foot {
+  margin-top: 10px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.month-foot strong {
+  color: var(--text);
+}
+
+.month-row {
+  padding: 12px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.month-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.month-row-total {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.month-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-top: 5px;
+  font-size: 10px;
+  color: var(--faint);
 }
 
 .part-main {

@@ -1,7 +1,7 @@
 {
-  "name": "MontorCheck — Cek & Rawat Motor",
-  "short_name": "MontorCheck",
-  "description": "Pantau sisa kilometer sparepart, catat servis, dan rekam perjalanan GPS motor kamu.",
+  "name": "CekSepedah — Cek & Rawat Motor",
+  "short_name": "CekSepedah",
+  "description": "Pantau sisa kilometer sparepart, catat servis dan BBM, ingat masa berlaku dokumen, dan rekam perjalanan GPS motor kamu.",
   "lang": "id",
   "start_url": "/",
   "scope": "/",

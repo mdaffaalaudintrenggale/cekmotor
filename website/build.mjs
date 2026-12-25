@@ -1,4 +1,4 @@
-/* Generator statis MontorCheck.
+/* Generator statis CekSepedah.
    Jalankan: npm run build  ->  dist/
    Satu halaman profil + unduhan. Data rilis di data/apps.json, catatan di data/site.json. */
 
@@ -17,10 +17,10 @@ import QRCode from 'qrcode'
 const here = dirname(fileURLToPath(import.meta.url))
 const site = JSON.parse(readFileSync(join(here, 'data/site.json'), 'utf8'))
 const { apps } = JSON.parse(readFileSync(join(here, 'data/apps.json'), 'utf8'))
-const app = apps.find((a) => a.id === 'montorcheck')
+const app = apps.find((a) => a.id === 'ceksepedah')
 const dist = join(here, 'dist')
 
-if (!app) throw new Error('data/apps.json tidak punya entri montorcheck')
+if (!app) throw new Error('data/apps.json tidak punya entri ceksepedah')
 
 const esc = (s = '') =>
   String(s)
@@ -48,10 +48,10 @@ for (const f of ['styles.css', 'tokens.css', 'base.css']) {
 }
 cpSync(join(here, 'assets'), join(dist, 'assets'), { recursive: true })
 
-const apkName = `MontorCheck-${app.version}.apk`
+const apkName = `${app.name.replace(/\s+/g, '')}-${app.version}.apk`
 const sha = app.sha256.toLowerCase()
 const latest = app.changelog[0]
-const previous = app.changelog.slice(1, 1)
+const previous = app.changelog.slice(1, 2)
 const shot = (i) => app.screenshots[i]
 
 const qr = await QRCode.toDataURL(app.apkUrl, {
@@ -79,8 +79,8 @@ const html = `<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MontorCheck ${esc(app.version)}: catatan perawatan motor</title>
-  <meta name="description" content="MontorCheck ${esc(app.version)}: jadwal sparepart dari kilometer dan bulan, riwayat servis, dan perekam perjalanan GPS. Unduh APK langsung." />
+  <title>CekSepedah ${esc(app.version)}: catatan perawatan motor</title>
+  <meta name="description" content="CekSepedah ${esc(app.version)}: jadwal sparepart dari kilometer dan bulan, pengingat dokumen dan surat, ringkasan bulanan, riwayat servis dan BBM, serta ekspor rute GPX. Unduh APK langsung." />
   <meta name="theme-color" content="#070a0f" />
   <link rel="icon" href="assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -93,7 +93,7 @@ const html = `<!doctype html>
 
   <header class="nav">
     <div class="container nav__row">
-      <a class="nav__mark" href="#atas">MontorCheck</a>
+      <a class="nav__mark" href="#atas">CekSepedah</a>
       <nav class="nav__links" aria-label="Halaman">
         <a href="#fitur">Fitur</a>
         <a href="#unduh">Unduh</a>
@@ -108,7 +108,7 @@ const html = `<!doctype html>
       <div class="container hero__grid">
         <div class="hero__copy">
           <h1>Rawat motor tanpa lupa.</h1>
-          <p class="lead hero__lead">Jadwal oli, CVT, rem, dan ban dihitung dari kilometer motormu sendiri.</p>
+          <p class="lead hero__lead">Jadwal oli, CVT, rem, dan ban dihitung dari kilometer motormu sendiri. Masa berlaku surat kendaraan diingatkan sebelum habis.</p>
           <div class="hero__actions">
             <a class="btn" href="${esc(app.apkUrl)}" download>Unduh APK</a>
             <a class="btn btn--ghost" href="#fitur">Lihat fitur</a>
@@ -138,6 +138,7 @@ const html = `<!doctype html>
             <p class="feature__no">01</p>
             <h3>Dua batas, satu jadwal.</h3>
             <p>Oli mesin 3.000 km atau 3 bulan, V-belt 24.000 km atau 24 bulan. Yang lebih dulu tiba dipakai, lalu jadwal berikutnya dihitung ulang setelah servis dicatat.</p>
+            <p>Masa berlaku STNK, pajak, ganti plat, asuransi, dan SIM punya pengingat sendiri, dengan status Berlaku, Segera, dan Kedaluwarsa.</p>
             <div class="chips">
               <span class="chip chip--ok">Aman</span>
               <span class="chip chip--soon">Segera</span>
@@ -166,10 +167,11 @@ const html = `<!doctype html>
           </figure>
           <div class="feature__copy">
             <p class="feature__no">03</p>
-            <h3>Riwayat dan data milikmu.</h3>
-            <p>Servis, BBM, biaya, dan perjalanan tersimpan sebagai riwayat. Ekspor JSON untuk cadangan, atau CSV untuk dibuka di spreadsheet. Tidak ada akun dan tidak ada server.</p>
+            <h3>Riwayat, rute, dan data milikmu.</h3>
+            <p>Servis, BBM, biaya, dan perjalanan tersimpan sebagai riwayat. Ringkasan bulanan merangkum jarak dan pengeluaran enam bulan terakhir, rute perjalanan bisa diekspor jadi GPX, dan data cadangan tersedia dalam JSON atau CSV. Tidak ada akun dan tidak ada server.</p>
             <div class="chips">
               <span class="chip chip--ok">Tanpa akun</span>
+              <span class="chip chip--ok">Ekspor GPX</span>
               <span class="chip chip--ok">Ekspor CSV</span>
             </div>
           </div>
@@ -191,7 +193,7 @@ const html = `<!doctype html>
 
         <div class="apk">
           <div class="apk__head">
-            <h3>MontorCheck ${esc(app.version)}</h3>
+            <h3>CekSepedah ${esc(app.version)}</h3>
             <span class="apk__state">Siap dipasang</span>
           </div>
           <dl class="apk__rows">
@@ -207,7 +209,7 @@ const html = `<!doctype html>
             <p class="apk__note">Tidak perlu daftar akun di situs ini. Motor didaftarkan di layar awal aplikasi.</p>
           </div>
           <div class="apk__foot">
-            <img class="qr" src="${qr}" alt="Kode QR menuju berkas APK MontorCheck ${esc(app.version)}" width="88" height="88" />
+            <img class="qr" src="${qr}" alt="Kode QR menuju berkas APK CekSepedah ${esc(app.version)}" width="88" height="88" />
             <p class="apk__note">Pindai untuk mengunduh dari HP. Berkas diambil dari repositori GitHub proyek ini.</p>
           </div>
         </div>
@@ -222,12 +224,20 @@ const html = `<!doctype html>
         </div>
         <div class="faq">
           <details>
+            <summary>Apa yang baru di versi 1.2.0?</summary>
+            <p>Nama baru CekSepedah, pengingat masa berlaku dokumen, ekspor rute GPX dari Riwayat, dan ringkasan bulanan enam bulan di dashboard. Data dari versi lama tetap terbawa saat update.</p>
+          </details>
+          <details>
             <summary>Perlu daftar akun?</summary>
             <p>Tidak. Situs ini hanya tempat mengunduh. Setelah terpasang, aplikasi meminta kamu menambah motor sendiri.</p>
           </details>
           <details>
+            <summary>Dokumen apa saja yang diingatkan?</summary>
+            <p>STNK, pajak kendaraan, ganti plat, asuransi, SIM, dan dokumen lain. Status Segera muncul 30 hari sebelum tanggal berlaku, lalu Kedaluwarsa setelah lewat. SIM dan dokumen pribadi bisa ditandai berlaku untuk semua motor.</p>
+          </details>
+          <details>
             <summary>Data hilang saat memasang versi baru?</summary>
-            <p>Tidak, selama kuncinya sama. Tetap ekspor JSON kalau ingin cadangan.</p>
+            <p>Tidak, selama kuncinya sama. CekSepedah memakai kunci penyimpanan dan kunci rilis yang sama dengan MontorCheck. Tetap ekspor JSON kalau ingin cadangan.</p>
           </details>
           <details>
             <summary>Konsumsi BBM dihitung bagaimana?</summary>
@@ -258,8 +268,8 @@ const html = `<!doctype html>
     <div class="container">
       <div class="footer__grid">
         <div>
-          <p class="footer__mark">MontorCheck</p>
-          <p class="footer__note">Dibuat untuk dipakai sendiri. APK ditandatangani dengan kunci rilis MontorCheck, jadi versi baru bisa menimpa versi lama tanpa menghapus data.</p>
+          <p class="footer__mark">CekSepedah</p>
+          <p class="footer__note">Dibuat untuk dipakai sendiri. APK ditandatangani dengan kunci rilis yang sama sejak versi pertama, jadi versi baru bisa menimpa versi lama tanpa menghapus data.</p>
         </div>
         <nav class="footer__links" aria-label="Tautan kaki">
           <a href="#fitur">Fitur</a>

@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
   appId: 'id.montorcheck.app',
-  appName: 'MontorCheck',
+  appName: 'CekSepedah',
   webDir: 'dist',
   backgroundColor: '#070a0f',
   android: {

@@ -1,21 +1,21 @@
 {
   "apps": [
     {
-      "id": "montorcheck",
-      "name": "MontorCheck",
-      "tagline": "Cek sparepart, pantau kilometer, rekam rute GPS.",
-      "description": "Aplikasi untuk mencatat perawatan motor. Jadwal ganti oli dan sparepart dihitung dari kilometer sekaligus dari bulan. Catatan BBM menghitung konsumsi km/L dan biaya per kilometer. Ada juga GPS untuk merekam perjalanan. Semua data disimpan di HP; tidak perlu akun dan tidak ada server.",
+      "id": "ceksepedah",
+      "name": "CekSepedah",
+      "tagline": "Cek sparepart, ingat dokumen, rekam rute GPS.",
+      "description": "Aplikasi untuk mencatat perawatan motor. Jadwal ganti oli dan sparepart dihitung dari kilometer sekaligus dari bulan. Pengingat masa berlaku STNK, pajak, ganti plat, asuransi, dan SIM menampilkan status berlaku, segera, atau kedaluwarsa. Catatan BBM menghitung konsumsi km/L dan biaya per kilometer, perjalanan GPS bisa diekspor jadi rute GPX, dan ringkasan bulanan merangkum jarak serta biaya 6 bulan terakhir. Semua data disimpan di HP; tidak perlu akun dan tidak ada server.",
       "category": "Perawatan",
       "status": "available",
-      "version": "1.1.1",
-      "build": 8,
-      "updated": "2026-12-07",
-      "sizeBytes": 4796968,
+      "version": "1.2.0",
+      "build": 9,
+      "updated": "2026-12-25",
+      "sizeBytes": 4801064,
       "minAndroid": "7.0 (API 24)",
       "targetAndroid": "16 (API 36)",
       "packageId": "id.montorcheck.app",
-      "sha256": "CD2214A369E4DEE85B646BDF8AB9D549D5986B011532510996DC9A82F0E639B6",
-      "apkUrl": "https://raw.githubusercontent.com/mdaffaalaudintrenggale/cekmotor/main/MontorCheck.apk",
+      "sha256": "728A9450084258ECBDE5084282B796E15A6956EB9DB646A012B8B4B82B5EA982",
+      "apkUrl": "https://raw.githubusercontent.com/mdaffaalaudintrenggale/cekmotor/main/CekSepedah.apk",
       "icon": "assets/icon.png",
       "accent": "#c8f751",
       "featured": true,
@@ -23,24 +23,37 @@
       "screenshots": [
         { "src": "assets/shot-dashboard.webp", "caption": "Dashboard", "alt": "Odometer, skor kesehatan, dan sparepart yang perlu perhatian" },
         { "src": "assets/shot-sparepart.webp", "caption": "Daftar sparepart", "alt": "Daftar sparepart dengan status aman, segera, dan terlambat" },
-        { "src": "assets/shot-ride.webp", "caption": "GPS Ride", "alt": "Peta GPS Ride dengan rute perjalanan dan tombol mulai" },
+        { "src": "assets/shot-ride.webp", "caption": "GPS Ride", "alt": "Peta GPS Ride dengan lokasi aktif, statistik perjalanan, dan tombol mulai" },
         { "src": "assets/shot-lainnya.webp", "caption": "Pengaturan", "alt": "Pengaturan: multi motor, pengingat, dan ekspor data" }
       ],
       "features": [
         { "title": "Jadwal dari kilometer", "desc": "Oli, CVT, ban, dan filter punya interval sendiri. Aplikasi menghitung dari odometer dan dari bulan, lalu memakai yang lebih dulu jatuh tempo." },
+        { "title": "Pengingat dokumen", "desc": "STNK, pajak kendaraan, ganti plat, asuransi, SIM, dan dokumen lain. Status Berlaku, Segera (30 hari sebelum), dan Kedaluwarsa tampil di dashboard dan lonceng pengingat." },
         { "title": "Skor kesehatan motor", "desc": "Angka ringkas untuk melihat kondisi motor. Di bawahnya ada daftar sparepart yang telat dan yang harus segera diganti." },
         { "title": "GPS Ride", "desc": "Merekam rute, jarak, durasi, dan kecepatan. Kalau tidak mau keluar rumah, ada mode simulasi." },
-        { "title": "Riwayat dan biaya", "desc": "Servis, biaya, dan perjalanan tercatat, jadi total pengeluaran motor kelihatan." },
-        { "title": "Lebih dari satu motor", "desc": "Tiap motor punya odometer dan jadwalnya sendiri." },
-        { "title": "Data di HP", "desc": "Tersimpan lokal. Bisa diekspor ke JSON untuk cadangan, lalu diimpor lagi." }
+        { "title": "Ekspor GPX", "desc": "Rute tiap perjalanan bisa diunduh sebagai berkas GPX 1.1 untuk dibuka di OsmAnd, Google Earth, atau Strava." },
+        { "title": "Ringkasan bulanan", "desc": "Jarak GPS, biaya servis, dan BBM bulan ini dalam satu kartu, dengan rincian 6 bulan terakhir dan biaya per kilometer." },
+        { "title": "Riwayat dan biaya", "desc": "Servis, biaya, BBM, dan perjalanan tercatat, jadi total pengeluaran motor kelihatan." },
+        { "title": "Lebih dari satu motor", "desc": "Tiap motor punya odometer dan jadwalnya sendiri. Dokumen pribadi seperti SIM tampil untuk semua motor." },
+        { "title": "Data di HP", "desc": "Tersimpan lokal. Bisa diekspor ke JSON untuk cadangan, CSV untuk spreadsheet, lalu diimpor lagi." }
       ],
       "permissions": [
         { "name": "Lokasi presisi", "why": "Hanya saat kamu menekan mulai di GPS Ride.", "required": false },
-        { "name": "Notifikasi", "why": "Menampilkan status perjalanan saat GPS merekam.", "required": false },
-        { "name": "Internet", "why": "Memuat gambar peta. Catatan sparepart tetap lokal.", "required": true },
+        { "name": "Notifikasi", "why": "Menampilkan status perjalanan saat GPS merekam dan pengingat harian.", "required": false },
+        { "name": "Internet", "why": "Memuat gambar peta. Catatan sparepart dan dokumen tetap lokal.", "required": true },
         { "name": "Status jaringan", "why": "Memberi tahu kalau peta gagal dimuat.", "required": true }
       ],
       "changelog": [
+        {
+          "version": "1.2.0",
+          "date": "25 Des 2026",
+          "notes": [
+            "Nama baru: CekSepedah. Data, pengaturan, dan kunci tanda tangan tetap sama, jadi update menimpa versi lama tanpa menghapus catatan.",
+            "Pengingat dokumen: STNK, pajak kendaraan, ganti plat, asuransi, SIM, dan dokumen lain. Status Berlaku, Segera (30 hari), dan Kedaluwarsa tampil di dashboard, halaman Dokumen & surat, dan lonceng pengingat.",
+            "Ekspor rute GPX dari detail perjalanan di Riwayat, siap dibuka di OsmAnd, Google Earth, atau Strava.",
+            "Ringkasan bulanan di dashboard: jarak GPS, servis, BBM, total biaya, dan biaya per km, lengkap dengan rincian 6 bulan terakhir."
+          ]
+        },
         {
           "version": "1.1.1",
           "date": "7 Des 2026",

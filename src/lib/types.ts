@@ -63,6 +63,27 @@ export interface FuelLog {
 
 export type LatLng = [number, number]
 
+export type DocumentKind = 'stnk' | 'pajak' | 'plat' | 'asuransi' | 'sim' | 'lainnya'
+
+export interface DocumentReminder {
+  id: string
+  /** null berarti berlaku untuk semua motor / pribadi (mis. SIM). */
+  motorId: string | null
+  kind: DocumentKind
+  name: string
+  number?: string
+  expiryDate: string
+  note?: string
+}
+
+export type DocumentStatus = 'ok' | 'soon' | 'expired'
+
+export interface DocumentStats {
+  doc: DocumentReminder
+  daysLeft: number
+  status: DocumentStatus
+}
+
 export interface Trip {
   id: string
   motorId: string
@@ -87,6 +108,7 @@ export interface AppData {
   parts: Part[]
   services: ServiceRecord[]
   fuelLogs: FuelLog[]
+  documents: DocumentReminder[]
   trips: Trip[]
   settings: Settings
 }

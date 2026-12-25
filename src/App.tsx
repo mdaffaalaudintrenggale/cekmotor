@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { StatusBar, Style } from '@capacitor/status-bar'
 import {
-  ArrowRight,
   Bike,
+  CalendarClock,
   Check,
   ChevronRight,
+  FileText,
   History as HistoryIcon,
   House,
   Navigation,
@@ -17,18 +18,34 @@ import { OdometerForm } from './components/forms/OdometerForm'
 import { ServiceForm } from './components/forms/ServiceForm'
 import { MotorForm } from './components/forms/MotorForm'
 import { FuelForm } from './components/forms/FuelForm'
+import { DocumentForm } from './components/forms/DocumentForm'
 import { Sheet, ToastProvider, PageHeader, useToast } from './components/ui'
-import type { Motorcycle } from './lib/types'
+import type { DocumentReminder, Motorcycle } from './lib/types'
 import type { Page } from './lib/nav'
 import { actions, useActiveMotor, useAppData } from './lib/store'
-import { formatNumber, getPartStats, motorTitle, partRemainingLabel, toISODate } from './lib/utils'
+import {
+  documentRemainingLabel,
+  formatDate,
+  formatNumber,
+  getDocumentStats,
+  getPartStats,
+  motorTitle,
+  partRemainingLabel,
+  toISODate,
+} from './lib/utils'
 import { Dashboard } from './pages/Dashboard'
 import { Parts } from './pages/Parts'
 import { Ride } from './pages/Ride'
 import { History } from './pages/History'
 import { More } from './pages/More'
+import { Documents } from './pages/Documents'
 import { Onboarding } from './pages/Onboarding'
-import { STATUS_META } from './lib/constants'
+import {
+  APP_NAME,
+  DOCUMENT_META,
+  DOC_STATUS_META,
+  STATUS_META,
+} from './lib/constants'
 
 function greeting(): string {
   const hour = new Date().getHours()
@@ -39,10 +56,11 @@ function greeting(): string {
 }
 
 const PAGE_META: Record<Page, { eyebrow: string; title: string }> = {
-  home: { eyebrow: 'MontorCheck', title: 'Halo, Rider 👋' },
+  home: { eyebrow: APP_NAME, title: 'Halo, Rider 👋' },
   parts: { eyebrow: 'Perawatan berkala', title: 'Sparepart' },
   ride: { eyebrow: 'GPS tracking', title: 'Perjalanan' },
   history: { eyebrow: 'Catatan kamu', title: 'Riwayat' },
+  docs: { eyebrow: 'Pengingat dokumen', title: 'Dokumen & surat' },
   more: { eyebrow: 'Pengaturan', title: 'Lainnya' },
 }
 
@@ -64,6 +82,8 @@ function AppShell() {
   const [odoOpen, setOdoOpen] = useState(false)
   const [serviceOpen, setServiceOpen] = useState(false)
   const [fuelOpen, setFuelOpen] = useState(false)
+  const [docFormOpen, setDocFormOpen] = useState(false)
+  const [docFormTarget, setDocFormTarget] = useState<DocumentReminder | null>(null)
   const [servicePreset, setServicePreset] = useState<string[]>([])
   const [motorFormOpen, setMotorFormOpen] = useState(false)
   const [motorFormTarget, setMotorFormTarget] = useState<Motorcycle | null>(null)
@@ -87,6 +107,20 @@ function AppShell() {
   const overdueCount = alerts.filter((item) => item.status === 'overdue').length
   const soonCount = alerts.filter((item) => item.status === 'soon').length
 
+  const docStats = useMemo(() => {
+    if (!motor) return []
+    return data.documents
+      .filter((doc) => doc.motorId === motor.id || doc.motorId === null)
+      .map((doc) => getDocumentStats(doc))
+      .sort((a, b) => a.daysLeft - b.daysLeft)
+  }, [data.documents, motor])
+  const docAlerts = useMemo(
+    () => docStats.filter((item) => item.status !== 'ok'),
+    [docStats],
+  )
+  const expiredDocs = docAlerts.filter((item) => item.status === 'expired').length
+  const soonDocs = docAlerts.length - expiredDocs
+
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return
     StatusBar.setStyle({ style: Style.Dark }).catch(() => {})
@@ -96,14 +130,29 @@ function AppShell() {
   }, [])
 
   useEffect(() => {
-    if (!data.settings.notifications || alerts.length === 0) return
+    const hasPartAlerts = alerts.length > 0
+    const hasDocAlerts = docAlerts.length > 0
+    if (!data.settings.notifications || (!hasPartAlerts && !hasDocAlerts)) return
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
     if (data.settings.lastNotified && toISODate(new Date(data.settings.lastNotified)) === toISODate()) {
       return
     }
+    const parts: string[] = []
+    if (hasPartAlerts) {
+      parts.push(`${overdueCount} sparepart terlambat, ${soonCount} segera diganti`)
+    }
+    if (hasDocAlerts) {
+      const docText = [
+        expiredDocs > 0 ? `${expiredDocs} kedaluwarsa` : '',
+        soonDocs > 0 ? `${soonDocs} segera habis` : '',
+      ]
+        .filter(Boolean)
+        .join(', ')
+      parts.push(`${docAlerts.length} dokumen (${docText})`)
+    }
     try {
-      new Notification('MontorCheck — cek sparepart', {
-        body: `${overdueCount} terlambat, ${soonCount} segera diganti. Buka aplikasi untuk detail.`,
+      new Notification(`${APP_NAME} — cek perawatan`, {
+        body: `${parts.join(' · ')}. Buka aplikasi untuk detail.`,
         icon: '/icon.svg',
       })
       actions.markNotified()
@@ -116,6 +165,9 @@ function AppShell() {
     alerts.length,
     overdueCount,
     soonCount,
+    docAlerts.length,
+    expiredDocs,
+    soonDocs,
   ])
 
   function go(next: Page) {
@@ -131,6 +183,11 @@ function AppShell() {
   function openService(partId?: string) {
     setServicePreset(partId ? [partId] : [])
     setServiceOpen(true)
+  }
+
+  function openDocumentForm(target: DocumentReminder | null) {
+    setDocFormTarget(target)
+    setDocFormOpen(true)
   }
 
   function openAlerts() {
@@ -165,7 +222,8 @@ function AppShell() {
           title={meta.title}
           onBell={openAlerts}
           onAvatar={() => go('more')}
-          hasAlerts={alerts.length > 0}
+          onBack={page === 'docs' ? () => go('home') : undefined}
+          hasAlerts={alerts.length > 0 || docAlerts.length > 0}
           avatarLabel={motor.brand.slice(0, 1).toUpperCase() + (motor.model.slice(0, 1).toUpperCase() || 'C')}
         />
 
@@ -176,6 +234,7 @@ function AppShell() {
               onEditOdometer={() => setOdoOpen(true)}
               onAddService={() => openService()}
               onAddFuel={() => setFuelOpen(true)}
+              onAddDocument={() => openDocumentForm(null)}
               onOpenMotors={() => setMotorsOpen(true)}
               onEditMotor={() => openMotorForm(motor)}
             />
@@ -183,7 +242,16 @@ function AppShell() {
           {page === 'parts' && <Parts onOpenService={openService} go={go} />}
           {page === 'ride' && <Ride go={go} />}
           {page === 'history' && <History />}
-          {page === 'more' && <More onAddMotor={() => openMotorForm(null)} onEditMotor={openMotorForm} />}
+          {page === 'docs' && (
+            <Documents onAdd={() => openDocumentForm(null)} onEdit={openDocumentForm} />
+          )}
+          {page === 'more' && (
+            <More
+              onAddMotor={() => openMotorForm(null)}
+              onEditMotor={openMotorForm}
+              onOpenDocuments={() => go('docs')}
+            />
+          )}
         </div>
       </div>
 
@@ -191,6 +259,12 @@ function AppShell() {
 
       <OdometerForm open={odoOpen} onClose={() => setOdoOpen(false)} motor={motor} />
       <FuelForm open={fuelOpen} onClose={() => setFuelOpen(false)} motor={motor} />
+      <DocumentForm
+        open={docFormOpen}
+        onClose={() => setDocFormOpen(false)}
+        motor={motor}
+        initial={docFormTarget}
+      />
       <ServiceForm
         open={serviceOpen}
         onClose={() => setServiceOpen(false)}
@@ -279,27 +353,51 @@ function AppShell() {
       <Sheet
         open={alertsOpen}
         onClose={() => setAlertsOpen(false)}
-        title="Pengingat perawatan"
+        title="Pengingat"
         subtitle={
-          alerts.length > 0
-            ? `${overdueCount} terlambat · ${soonCount} segera · ${stats.length} sparepart dipantau`
-            : `${stats.length} sparepart dipantau`
+          alerts.length > 0 || docAlerts.length > 0
+            ? `${alerts.length} sparepart · ${docAlerts.length} dokumen perlu perhatian`
+            : `${stats.length} sparepart · ${docStats.length} dokumen dipantau`
         }
         footer={
-          <button
-            className="btn btn-primary btn-block"
-            onClick={() => {
-              setAlertsOpen(false)
-              go('parts')
-            }}
-          >
-            Buka daftar sparepart
-            <ArrowRight size={15} />
-          </button>
+          alerts.length === 0 && docAlerts.length === 0 ? (
+            <button className="btn btn-ghost btn-block" onClick={() => setAlertsOpen(false)}>
+              Tutup
+            </button>
+          ) : (
+            <div style={{ display: 'flex', gap: 8 }}>
+              {docAlerts.length > 0 && (
+                <button
+                  className={`btn ${alerts.length === 0 ? 'btn-primary' : 'btn-ghost'}`}
+                  style={{ flex: '1 1 0' }}
+                  onClick={() => {
+                    setAlertsOpen(false)
+                    go('docs')
+                  }}
+                >
+                  <FileText size={15} />
+                  Dokumen
+                </button>
+              )}
+              {alerts.length > 0 && (
+                <button
+                  className="btn btn-primary"
+                  style={{ flex: '1 1 0' }}
+                  onClick={() => {
+                    setAlertsOpen(false)
+                    go('parts')
+                  }}
+                >
+                  <Wrench size={15} />
+                  Sparepart
+                </button>
+              )}
+            </div>
+          )
         }
       >
         <div className="sheet-body">
-          {alerts.length === 0 ? (
+          {alerts.length === 0 && docAlerts.length === 0 ? (
             <div className="card" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
               <span
                 className="stat-icon"
@@ -310,49 +408,109 @@ function AppShell() {
               <div>
                 <p style={{ fontSize: 12.5, fontWeight: 650 }}>Tidak ada pengingat</p>
                 <p className="hint" style={{ marginTop: 2 }}>
-                  Semua sparepart ada dalam interval aman. Terus perbarui odometer.
+                  Semua sparepart ada dalam interval aman dan dokumen belum mendekati kedaluwarsa.
+                  Terus perbarui odometer.
                 </p>
               </div>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {alerts.map((stat) => {
-                const metaStatus = STATUS_META[stat.status]
-                return (
-                  <button
-                    key={stat.part.id}
-                    className="list-item"
-                    onClick={() => {
-                      setAlertsOpen(false)
-                      go('parts')
-                    }}
-                  >
-                    <span
-                      className="list-icon"
-                      style={{ background: metaStatus.bg, color: metaStatus.color }}
-                    >
-                      {stat.status === 'overdue' ? <Siren size={16} /> : <Wrench size={16} />}
-                    </span>
-                    <span className="list-main">
-                      <span className="list-title">{stat.part.name}</span>
-                      <span className="list-sub" style={{ color: metaStatus.color }}>
-                        {partRemainingLabel(stat)}
-                      </span>
-                    </span>
-                    <span className="list-meta">
-                      <span className="lm-main" style={{ color: metaStatus.color }}>
-                        {Math.min(999, Math.round(stat.progress * 100))}%
-                      </span>
-                      <span className="lm-sub">pemakaian</span>
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
+            <>
+              {alerts.length > 0 && (
+                <div>
+                  <p className="eyebrow" style={{ marginBottom: 8 }}>
+                    Sparepart
+                  </p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {alerts.map((stat) => {
+                      const metaStatus = STATUS_META[stat.status]
+                      return (
+                        <button
+                          key={stat.part.id}
+                          className="list-item"
+                          onClick={() => {
+                            setAlertsOpen(false)
+                            go('parts')
+                          }}
+                        >
+                          <span
+                            className="list-icon"
+                            style={{ background: metaStatus.bg, color: metaStatus.color }}
+                          >
+                            {stat.status === 'overdue' ? (
+                              <Siren size={16} />
+                            ) : (
+                              <Wrench size={16} />
+                            )}
+                          </span>
+                          <span className="list-main">
+                            <span className="list-title">{stat.part.name}</span>
+                            <span className="list-sub" style={{ color: metaStatus.color }}>
+                              {partRemainingLabel(stat)}
+                            </span>
+                          </span>
+                          <span className="list-meta">
+                            <span className="lm-main" style={{ color: metaStatus.color }}>
+                              {Math.min(999, Math.round(stat.progress * 100))}%
+                            </span>
+                            <span className="lm-sub">pemakaian</span>
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+              {docAlerts.length > 0 && (
+                <div>
+                  <p className="eyebrow" style={{ marginBottom: 8 }}>
+                    Dokumen & surat
+                  </p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {docAlerts.map((stat) => {
+                      const kind = DOCUMENT_META[stat.doc.kind]
+                      const status = DOC_STATUS_META[stat.status]
+                      return (
+                        <button
+                          key={stat.doc.id}
+                          className="list-item"
+                          onClick={() => {
+                            setAlertsOpen(false)
+                            go('docs')
+                          }}
+                        >
+                          <span
+                            className="list-icon"
+                            style={{ background: kind.bg, color: kind.color }}
+                          >
+                            {stat.status === 'expired' ? (
+                              <Siren size={16} />
+                            ) : (
+                              <CalendarClock size={16} />
+                            )}
+                          </span>
+                          <span className="list-main">
+                            <span className="list-title">{stat.doc.name}</span>
+                            <span className="list-sub" style={{ color: status.color }}>
+                              {status.label} · {documentRemainingLabel(stat)}
+                            </span>
+                          </span>
+                          <span className="list-meta">
+                            <span className="lm-main">
+                              {formatDate(stat.doc.expiryDate, 'medium')}
+                            </span>
+                            <span className="lm-sub">berlaku s/d</span>
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+            </>
           )}
           {data.settings.notifications ? (
             <p className="hint" style={{ textAlign: 'center' }}>
-              Notifikasi browser aktif. Pengingat dikirim maksimal sekali sehari.
+              Notifikasi aktif. Pengingat dikirim maksimal sekali sehari.
             </p>
           ) : (
             <p className="hint" style={{ textAlign: 'center' }}>

@@ -1,4 +1,4 @@
-const CACHE = 'montorcheck-v1'
+const CACHE = 'ceksepedah-v2'
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg']
 
 self.addEventListener('install', (event) => {

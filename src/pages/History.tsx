@@ -3,6 +3,7 @@ import {
   Calendar,
   ChevronRight,
   Clock,
+  Download,
   Fuel,
   Gauge,
   MapPin,
@@ -17,10 +18,12 @@ import {
 } from 'lucide-react'
 import { MapView } from '../components/MapView'
 import { ConfirmSheet, EmptyState, Sheet, useToast } from '../components/ui'
+import { buildTripGpx, tripGpxFilename } from '../lib/gpx'
 import { actions, useActiveMotor, useAppData } from '../lib/store'
 import type { FuelLog, ServiceRecord, Trip } from '../lib/types'
 import type { FuelEntryStats } from '../lib/utils'
 import {
+  downloadFile,
   formatDateTime,
   formatDistance,
   formatDuration,
@@ -418,8 +421,14 @@ export function History() {
 
 function TripDetail({ trip }: { trip: Trip }) {
   const motor = useActiveMotor()
+  const toast = useToast()
   const start = trip.route[0] ?? null
   const end = trip.route[trip.route.length - 1] ?? null
+
+  function handleExportGpx() {
+    downloadFile(tripGpxFilename(trip), buildTripGpx(trip, motor), 'application/gpx+xml')
+    toast('Rute GPX diekspor · bisa dibuka di aplikasi peta atau Strava')
+  }
 
   return (
     <div className="sheet-body">
@@ -493,6 +502,18 @@ function TripDetail({ trip }: { trip: Trip }) {
           {motor ? `${motor.brand} ${motor.model}` : 'motor'} saat disimpan.
         </span>
       </div>
+
+      {trip.route.length > 0 && (
+        <>
+          <button className="btn btn-ghost btn-block" onClick={handleExportGpx}>
+            <Download size={15} /> Ekspor rute GPX
+          </button>
+          <p className="hint" style={{ textAlign: 'center' }}>
+            File .gpx berisi {formatNumber(trip.route.length)} titik rute dan waktu tempuh. Bisa
+            dibuka di OsmAnd, Google Earth, Strava, atau aplikasi peta lain.
+          </p>
+        </>
+      )}
     </div>
   )
 }

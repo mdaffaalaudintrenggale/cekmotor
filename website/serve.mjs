@@ -41,11 +41,17 @@ createServer((req, res) => {
   const url = decodeURIComponent((req.url || '/').split('?')[0])
 
   // APK dari proyek ini, supaya tombol unduh tetap hidup saat pratinjau offline.
+  if (/^\/download\/ceksepedah\.apk$/i.test(url)) {
+    const apk = resolve(projectRoot, 'CekSepedah.apk')
+    if (existsSync(apk)) return send(res, 200, apk, 'CekSepedah.apk')
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
+    return res.end('APK belum dibuild.')
+  }
   if (/^\/download\/montorcheck\.apk$/i.test(url)) {
     const apk = resolve(projectRoot, 'MontorCheck.apk')
     if (existsSync(apk)) return send(res, 200, apk, 'MontorCheck.apk')
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
-    return res.end('APK belum dibuild.')
+    return res.end('APK lama tidak ditemukan.')
   }
 
   const safe = normalize(url).replace(/^([/\\])+/, '')
@@ -72,7 +78,7 @@ createServer((req, res) => {
     .filter((n) => n && n.family === 'IPv4' && !n.internal)
     .map((n) => n.address)
 
-  console.log(`MontorHub: http://localhost:${port}`)
+  console.log(`CekSepedah: http://localhost:${port}`)
   for (const ip of lan) console.log(`  Wi-Fi:   http://${ip}:${port}`)
-  if (existsSync(join(root, 'index.html'))) console.log('  APK:     /download/montorcheck.apk')
+  if (existsSync(join(root, 'index.html'))) console.log('  APK:     /download/ceksepedah.apk')
 })

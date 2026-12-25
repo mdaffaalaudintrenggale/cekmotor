@@ -1,10 +1,10 @@
-# MontorCheck — halaman unduh
+# CekSepedah — halaman unduh
 
 Terbit di GitHub Pages: https://mdaffaalaudintrenggale.github.io/cekmotor/
 
 Repo: https://github.com/mdaffaalaudintrenggale/cekmotor. Untuk Vercel, `vercel.json` di akar repo sudah mengarahkan build ke `website/dist`.
 
-Satu halaman statis untuk mengunduh MontorCheck: menu berkas (versi, tanggal, ukuran, SHA-256), langkah pasang, tangkapan layar, catatan rilis, dan daftar izin. Tidak ada katalog aplikasi lain dan tidak ada JavaScript.
+Satu halaman statis untuk mengunduh CekSepedah: menu berkas (versi, tanggal, ukuran, SHA-256), langkah pasang, QR unduhan, fitur, FAQ, dan catatan rilis. Tidak ada katalog aplikasi lain dan tidak ada JavaScript.
 
 HTML dirakit oleh `build.mjs` dari dua file data, lalu CSS-nya memakai sistem Hallmark bertema Newsprint (`src/tokens.css`, `src/base.css`, `src/styles.css`).
 
@@ -17,7 +17,7 @@ npm run build     # hasil di website/dist
 npm run serve     # http://localhost:8080
 ```
 
-`serve` juga menyajikan APK proyek di `/download/montorcheck.apk` untuk pratinjau offline.
+`serve` juga menyajikan APK proyek di `/download/ceksepedah.apk` (dan `/download/montorcheck.apk` untuk versi lama) saat pratinjau offline.
 
 ## Merilis versi baru
 
@@ -33,7 +33,7 @@ Kalau ada tangkapan layar baru, taruh di `assets/` dengan nama yang sama seperti
 
 ## Data
 
-`data/apps.json` memuat satu aplikasi (`id: montorcheck`) beserta seluruh fakta rilis. `data/site.json` memuat nama situs, tahun, tanggal pembaruan, dan catatan bertanggal.
+`data/apps.json` memuat satu aplikasi (`id: ceksepedah`) beserta seluruh fakta rilis. `data/site.json` memuat nama situs, tahun, tanggal pembaruan, dan catatan bertanggal.
 
 Hanya fakta yang benar-benar ada di berkas rilis yang boleh masuk halaman: ukuran, hash, versi, izin. Jangan menambah angka, kutipan, atau logo yang tidak diberikan.
 
@@ -45,7 +45,7 @@ website/
 ├── serve.mjs          # server pratinjau + APK
 ├── data/
 │   ├── site.json      # identitas situs dan catatan
-│   └── apps.json      # fakta rilis MontorCheck
+│   └── apps.json      # fakta rilis CekSepedah
 ├── src/
 │   ├── tokens.css     # token Hallmark (warna, ukuran, jarak)
 │   ├── base.css       # aturan dasar

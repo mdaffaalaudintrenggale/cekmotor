@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Download,
   FileSpreadsheet,
+  FileText,
   Info,
   Plus,
   ShieldCheck,
@@ -19,9 +20,11 @@ import { ConfirmSheet, Toggle, useToast } from '../components/ui'
 import { actions, useAppData } from '../lib/store'
 import { RideTracker } from '../lib/rideTracker'
 import type { Motorcycle } from '../lib/types'
+import { APP_NAME, APP_VERSION } from '../lib/constants'
 import {
   downloadFile,
   formatNumber,
+  getDocumentStats,
   motorTitle,
   toISODate,
 } from '../lib/utils'
@@ -35,9 +38,11 @@ type DataAction =
 export function More({
   onAddMotor,
   onEditMotor,
+  onOpenDocuments,
 }: {
   onAddMotor: () => void
   onEditMotor: (motor: Motorcycle) => void
+  onOpenDocuments: () => void
 }) {
   const data = useAppData()
   const toast = useToast()
@@ -47,6 +52,15 @@ export function More({
   const activeMotor = data.motorcycles.find((motor) => motor.id === data.activeMotorId) ?? null
   const partCount = activeMotor
     ? data.parts.filter((part) => part.motorId === activeMotor.id).length
+    : 0
+  const docCount = activeMotor
+    ? data.documents.filter((doc) => doc.motorId === activeMotor.id || doc.motorId === null).length
+    : 0
+  const docAttention = activeMotor
+    ? data.documents
+        .filter((doc) => doc.motorId === activeMotor.id || doc.motorId === null)
+        .map((doc) => getDocumentStats(doc))
+        .filter((stat) => stat.status !== 'ok').length
     : 0
 
   async function toggleNotifications(next: boolean) {
@@ -74,15 +88,15 @@ export function More({
       return
     }
     actions.setNotifications(true)
-    toast('Pengingat aktif — kami kabari saat sparepart mendekati batas')
-    new Notification('MontorCheck aktif', {
-      body: 'Pengingat perawatan motor sudah dinyalakan.',
+    toast('Pengingat aktif — kami kabari saat sparepart atau dokumen mendekati batas')
+    new Notification(`${APP_NAME} aktif`, {
+      body: 'Pengingat perawatan motor dan dokumen sudah dinyalakan.',
       icon: '/icon.svg',
     })
   }
 
   function handleExport() {
-    downloadFile(`montorcheck-${toISODate()}.json`, JSON.stringify(data, null, 2))
+    downloadFile(`ceksepedah-${toISODate()}.json`, JSON.stringify(data, null, 2))
     toast('Data berhasil diekspor')
   }
 
@@ -131,7 +145,7 @@ export function More({
       '\uFEFF' +
       [header, ...rows].map((row) => row.map(cell).join(';')).join('\r\n')
 
-    downloadFile(`montorcheck-${toISODate()}.csv`, csv, 'text/csv;charset=utf-8')
+    downloadFile(`ceksepedah-${toISODate()}.csv`, csv, 'text/csv;charset=utf-8')
     toast('CSV diekspor · bisa dibuka di Excel atau Google Sheets')
   }
 
@@ -142,7 +156,7 @@ export function More({
       const parsed = JSON.parse(text) as unknown
       setDataAction({ kind: 'import', data: parsed })
     } catch {
-      toast('File tidak valid. Gunakan file ekspor MontorCheck.', 'error')
+      toast(`File tidak valid. Gunakan file ekspor ${APP_NAME}.`, 'error')
     }
     if (fileRef.current) fileRef.current.value = ''
   }
@@ -155,7 +169,7 @@ export function More({
     } else if (dataAction.kind === 'import') {
       const ok = actions.importData(dataAction.data)
       toast(
-        ok ? 'Data berhasil diimpor' : 'Format file tidak cocok dengan MontorCheck',
+        ok ? 'Data berhasil diimpor' : `Format file tidak cocok dengan ${APP_NAME}`,
         ok ? 'success' : 'error',
       )
     } else if (dataAction.kind === 'deleteMotor') {
@@ -170,7 +184,7 @@ export function More({
     if (dataAction.kind === 'clear') {
       return {
         title: 'Hapus semua data?',
-        message: 'Seluruh motor, sparepart, riwayat servis, dan perjalanan akan dihapus permanen.',
+        message: 'Seluruh motor, sparepart, riwayat servis, perjalanan, dan dokumen akan dihapus permanen.',
       }
     }
     if (dataAction.kind === 'import') {
@@ -181,7 +195,7 @@ export function More({
     }
     return {
       title: 'Hapus motor?',
-      message: `${motorTitle(dataAction.motor)} beserta sparepart, servis, dan perjalanannya akan dihapus.`,
+      message: `${motorTitle(dataAction.motor)} beserta sparepart, servis, perjalanan, dan dokumen khusus motor ini akan dihapus. Dokumen pribadi tetap tersimpan.`,
     }
   })()
 
@@ -294,6 +308,30 @@ export function More({
           <h2 className="section-title">Pengingat</h2>
         </div>
         <div className="menu-group">
+          <button className="menu-item" onClick={onOpenDocuments}>
+            <span className="mi-icon">
+              <FileText size={16} />
+            </span>
+            <span className="mi-main">
+              <span className="mi-title">Dokumen & surat</span>
+              <span className="mi-sub">
+                {docCount === 0
+                  ? 'STNK, pajak, ganti plat, asuransi, SIM'
+                  : docAttention > 0
+                    ? `${docCount} dokumen · ${docAttention} perlu perhatian`
+                    : `${docCount} dokumen · semua masih berlaku`}
+              </span>
+            </span>
+            {docAttention > 0 && (
+              <span
+                className="status-pill"
+                style={{ color: 'var(--amber)', background: 'rgba(255,184,77,.12)' }}
+              >
+                {docAttention}
+              </span>
+            )}
+            <ChevronRight size={15} className="chev" />
+          </button>
           <div className="menu-item">
             <span className="mi-icon">
               <Bell size={16} />
@@ -301,7 +339,8 @@ export function More({
             <span className="mi-main">
               <span className="mi-title">Notifikasi perawatan</span>
               <span className="mi-sub">
-                Pengingat sparepart, plus info jarak dan kecepatan saat merekam perjalanan.
+                Pengingat sparepart dan dokumen, plus info jarak dan kecepatan saat merekam
+                perjalanan.
               </span>
             </span>
             <Toggle
@@ -317,7 +356,8 @@ export function More({
             <span className="mi-main">
               <span className="mi-title">Pengingat di aplikasi</span>
               <span className="mi-sub">
-                Status sparepart selalu dihitung ulang setiap odometer berubah.
+                Status sparepart dihitung ulang tiap odometer berubah; masa berlaku dokumen dicek
+                tiap hari.
               </span>
             </span>
             <span className="status-pill" style={{ color: 'var(--green)', background: 'rgba(61,220,151,.1)' }}>
@@ -456,9 +496,11 @@ export function More({
           >
             <Sparkles size={20} />
           </span>
-          <p style={{ fontSize: 13, fontWeight: 700 }}>MontorCheck v1.1.1</p>
+          <p style={{ fontSize: 13, fontWeight: 700 }}>
+            {APP_NAME} v{APP_VERSION}
+          </p>
           <p className="hint" style={{ marginTop: 3 }}>
-            Cek sparepart, pantau kilometer, catat BBM, rekam perjalanan.
+            Cek sparepart, pantau kilometer, catat BBM, ingat dokumen, rekam rute GPS.
           </p>
           <p className="hint" style={{ marginTop: 8, fontSize: 9.5 }}>
             Data disimpan lokal di perangkat kamu. Ekspor berkala untuk cadangan.

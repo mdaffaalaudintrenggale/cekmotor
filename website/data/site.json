@@ -1,9 +1,13 @@
 {
-  "name": "MontorHub",
-  "tagline": "Kumpulan aplikasi motor",
+  "name": "CekSepedah",
+  "tagline": "Catatan perawatan motor",
   "year": 2026,
-  "updated": "2026-12-07",
+  "updated": "2026-12-25",
   "log": [
+    {
+      "date": "2026-12-25",
+      "text": "CekSepedah 1.2.0. Nama baru untuk MontorCheck. Pengingat dokumen (STNK, pajak, ganti plat, asuransi, SIM) dengan status Segera 30 hari dan Kedaluwarsa, ekspor rute GPX dari Riwayat, serta ringkasan bulanan 6 bulan di dashboard. Data lama tetap aman."
+    },
     {
       "date": "2026-12-07",
       "text": "MontorCheck 1.1.1. Catatan BBM masuk: liter, harga, konsumsi km/L, dan biaya per kilometer. Dashboard kini menggabungkan biaya servis dan BBM, Riwayat punya tab BBM, dan data bisa diekspor ke CSV."

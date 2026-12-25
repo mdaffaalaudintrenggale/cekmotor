@@ -21,6 +21,7 @@ import type { Page } from '../lib/nav'
 import { actions, useActiveMotor, useAppData } from '../lib/store'
 import { RideTracker, hasNativeTracker, type TrackerStatus } from '../lib/rideTracker'
 import type { LatLng } from '../lib/types'
+import { APP_NAME } from '../lib/constants'
 import {
   formatClock,
   formatDistance,
@@ -45,7 +46,7 @@ interface RideSummary {
 function geolocationMessage(code: number): string {
   if (code === 1) {
     return Capacitor.isNativePlatform()
-      ? 'Izin lokasi ditolak. Aktifkan izin lokasi MontorCheck di pengaturan Android.'
+      ? `Izin lokasi ditolak. Aktifkan izin lokasi ${APP_NAME} di pengaturan Android.`
       : 'Izin lokasi ditolak. Aktifkan akses lokasi untuk situs ini di pengaturan browser.'
   }
   if (code === 2) return 'Lokasi tidak tersedia. Pastikan GPS aktif dan kamu berada di area terbuka.'
@@ -432,7 +433,7 @@ export function Ride({ go }: { go: (page: Page) => void }) {
       if (!granted) {
         toast(
           Capacitor.isNativePlatform()
-            ? 'Izin lokasi dibutuhkan. Aktifkan izin lokasi untuk MontorCheck.'
+            ? `Izin lokasi dibutuhkan. Aktifkan izin lokasi untuk ${APP_NAME}.`
             : 'GPS tidak tersedia. Izinkan akses lokasi di browser ini.',
           'error',
         )

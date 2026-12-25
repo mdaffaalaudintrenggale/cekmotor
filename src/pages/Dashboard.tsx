@@ -1,42 +1,51 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import {
   Bike,
+  CalendarClock,
   ChevronDown,
   ChevronRight,
+  FileText,
   Fuel,
   Gauge,
   MapPin,
   Navigation,
   Pencil,
+  Plus,
   Settings2,
   ShieldCheck,
   Siren,
   Wallet,
   Wrench,
 } from 'lucide-react'
+import { DOCUMENT_META, DOC_STATUS_META } from '../lib/constants'
 import { useActiveMotor, useAppData } from '../lib/store'
 import type { Page } from '../lib/nav'
 import {
+  documentRemainingLabel,
   formatDate,
   formatDistance,
   formatDuration,
   formatIDR,
   formatNumber,
+  getDocumentStats,
   getFuelSummary,
+  getMonthlySummary,
   getPartStats,
+  getRecentMonthKeys,
   healthLabel,
   healthScore,
   partRemainingLabel,
   toISODate,
 } from '../lib/utils'
 import { PartRow } from '../components/PartRow'
-import { EmptyState, ProgressRing } from '../components/ui'
+import { EmptyState, ProgressRing, Sheet } from '../components/ui'
 
 export function Dashboard({
   go,
   onEditOdometer,
   onAddService,
   onAddFuel,
+  onAddDocument,
   onOpenMotors,
   onEditMotor,
 }: {
@@ -44,11 +53,13 @@ export function Dashboard({
   onEditOdometer: () => void
   onAddService: () => void
   onAddFuel: () => void
+  onAddDocument: () => void
   onOpenMotors: () => void
   onEditMotor: () => void
 }) {
   const data = useAppData()
   const motor = useActiveMotor()
+  const [monthlyOpen, setMonthlyOpen] = useState(false)
 
   const derivation = useMemo(() => {
     if (!motor) return null
@@ -75,6 +86,17 @@ export function Dashboard({
 
     const totalSpend = services.reduce((sum, service) => sum + service.cost, 0)
     const fuel = getFuelSummary(data.fuelLogs.filter((log) => log.motorId === motor.id))
+
+    const docs = data.documents
+      .filter((doc) => doc.motorId === motor.id || doc.motorId === null)
+      .map((doc) => getDocumentStats(doc))
+      .sort((a, b) => a.daysLeft - b.daysLeft)
+    const docAttention = docs.filter((item) => item.status !== 'ok').length
+
+    const months = getRecentMonthKeys(6).map((key) =>
+      getMonthlySummary(data, motor.id, key),
+    )
+    const monthSummary = months[0]
 
     const days = Array.from({ length: 7 }, (_, index) => {
       const date = new Date()
@@ -113,7 +135,25 @@ export function Dashboard({
       .sort((a, b) => b.timestamp - a.timestamp)
       .slice(0, 3)
 
-    return { stats, trips, services, score, overdue, soon, ok, kmLast30, totalSpend, fuel, days, maxDayKm, activities }
+    return {
+      stats,
+      trips,
+      services,
+      score,
+      overdue,
+      soon,
+      ok,
+      kmLast30,
+      totalSpend,
+      fuel,
+      docs,
+      docAttention,
+      monthSummary,
+      months,
+      days,
+      maxDayKm,
+      activities,
+    }
   }, [data, motor])
 
   if (!motor || !derivation) {
@@ -131,8 +171,23 @@ export function Dashboard({
     )
   }
 
-  const { stats, score, overdue, soon, ok, kmLast30, totalSpend, fuel, days, maxDayKm, activities } =
-    derivation
+  const {
+    stats,
+    score,
+    overdue,
+    soon,
+    ok,
+    kmLast30,
+    totalSpend,
+    fuel,
+    docs,
+    docAttention,
+    monthSummary,
+    months,
+    days,
+    maxDayKm,
+    activities,
+  } = derivation
   const health = healthLabel(score)
   const attention = stats.filter((item) => item.status !== 'ok').slice(0, 3)
   const totalWeek = days.reduce((sum, day) => sum + day.km, 0)
@@ -143,6 +198,7 @@ export function Dashboard({
   ).length
 
   return (
+    <>
     <div>
       <section className="hero-card">
         <div className="hero-top">
@@ -308,6 +364,81 @@ export function Dashboard({
       </section>
 
       <section className="section">
+        <div className="section-head">
+          <h2 className="section-title">
+            Dokumen & surat
+            {docs.length > 0 && <span className="count">{docs.length}</span>}
+          </h2>
+          <button className="link-btn" onClick={() => go('docs')}>
+            Kelola <ChevronRight size={12} />
+          </button>
+        </div>
+
+        {docs.length === 0 ? (
+          <div className="card" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <span
+              className="stat-icon"
+              style={{ background: 'rgba(181,140,255,.12)', color: 'var(--violet)' }}
+            >
+              <FileText size={18} />
+            </span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <p style={{ fontSize: 12.5, fontWeight: 650 }}>Belum ada masa berlaku dicatat</p>
+              <p className="hint" style={{ marginTop: 2 }}>
+                Simpan tanggal STNK, pajak, dan SIM agar diingatkan.
+              </p>
+            </div>
+            <button className="btn btn-sm btn-ghost" onClick={onAddDocument}>
+              <Plus size={13} /> Tambah
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {docs.slice(0, 3).map((stat) => {
+              const meta = DOCUMENT_META[stat.doc.kind]
+              const status = DOC_STATUS_META[stat.status]
+              return (
+                <button
+                  key={stat.doc.id}
+                  className="list-item"
+                  onClick={() => go('docs')}
+                >
+                  <span
+                    className="list-icon"
+                    style={{ background: meta.bg, color: meta.color }}
+                  >
+                    <FileText size={16} />
+                  </span>
+                  <span className="list-main">
+                    <span className="list-title">{stat.doc.name}</span>
+                    <span className="list-sub">
+                      {meta.short} · {stat.doc.motorId === null ? 'Pribadi' : 'Motor ini'}
+                    </span>
+                  </span>
+                  <span className="list-meta">
+                    <span className="lm-main" style={{ color: status.color }}>
+                      {documentRemainingLabel(stat)}
+                    </span>
+                    <span className="lm-sub">s/d {formatDate(stat.doc.expiryDate, 'medium')}</span>
+                  </span>
+                </button>
+              )
+            })}
+            {docs.length > 3 && (
+              <p className="hint" style={{ padding: '0 4px' }}>
+                +{docs.length - 3} dokumen lain tersimpan.
+              </p>
+            )}
+            {docAttention > 0 && (
+              <p className="hint" style={{ padding: '0 4px' }}>
+                {docAttention} dokumen perlu perhatian. Buka Kelola untuk detail.
+              </p>
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="section">
         <div className="grid-2">
           <div className="stat-card">
             <span className="stat-icon" style={{ background: 'rgba(200,247,81,.12)', color: 'var(--lime)' }}>
@@ -328,6 +459,60 @@ export function Dashboard({
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <h2 className="section-title">Ringkasan {monthSummary.label}</h2>
+          <button className="link-btn" onClick={() => setMonthlyOpen(true)}>
+            Rincian <ChevronRight size={12} />
+          </button>
+        </div>
+        <button className="month-card" onClick={() => setMonthlyOpen(true)}>
+          <div className="month-card-top">
+            <div>
+              <p className="hint">Total pengeluaran bulan ini</p>
+              <p className="month-total">{formatIDR(monthSummary.totalCost)}</p>
+            </div>
+            <span
+              className="stat-icon"
+              style={{ background: 'rgba(90,169,255,.12)', color: 'var(--blue)' }}
+            >
+              <CalendarClock size={17} />
+            </span>
+          </div>
+          <div className="month-grid">
+            <div>
+              <p className="month-label">Jarak GPS</p>
+              <p className="month-value">{formatDistance(monthSummary.distanceKm)}</p>
+              <p className="month-sub">{monthSummary.trips} perjalanan</p>
+            </div>
+            <div>
+              <p className="month-label">Servis</p>
+              <p className="month-value">{formatIDR(monthSummary.serviceCost)}</p>
+              <p className="month-sub">{monthSummary.services} catatan</p>
+            </div>
+            <div>
+              <p className="month-label">BBM</p>
+              <p className="month-value">{formatIDR(monthSummary.fuelCost)}</p>
+              <p className="month-sub">
+                {formatNumber(
+                  monthSummary.fuelLiters,
+                  monthSummary.fuelLiters % 1 === 0 ? 0 : 1,
+                )}{' '}
+                L
+              </p>
+            </div>
+          </div>
+          {monthSummary.costPerKm !== null ? (
+            <p className="month-foot">
+              Biaya operasional sekitar{' '}
+              <strong>{formatIDR(Math.round(monthSummary.costPerKm))}/km</strong> bulan ini.
+            </p>
+          ) : (
+            <p className="month-foot">Belum ada perjalanan GPS atau biaya tercatat bulan ini.</p>
+          )}
+        </button>
       </section>
 
       <section className="section">
@@ -404,5 +589,48 @@ export function Dashboard({
         )}
       </section>
     </div>
+
+    <Sheet
+      open={monthlyOpen}
+      onClose={() => setMonthlyOpen(false)}
+      title="Ringkasan bulanan"
+      subtitle="Jarak dan biaya operasional 6 bulan terakhir."
+      footer={
+        <button className="btn btn-ghost btn-block" onClick={() => setMonthlyOpen(false)}>
+          Tutup
+        </button>
+      }
+    >
+      <div className="sheet-body">
+        {months.map((month, index) => (
+          <div className="month-row" key={month.key}>
+            <div className="month-row-head">
+              <p style={{ fontSize: 12.5, fontWeight: 650 }}>
+                {month.label}
+                {index === 0 ? ' · bulan ini' : ''}
+              </p>
+              <p className="month-row-total">{formatIDR(month.totalCost)}</p>
+            </div>
+            <div className="month-row-meta">
+              <span>
+                {formatDistance(month.distanceKm)} · {month.trips} perjalanan
+              </span>
+              <span>
+                Servis {formatIDR(month.serviceCost)} · BBM {formatIDR(month.fuelCost)}
+              </span>
+            </div>
+            {month.costPerKm !== null && (
+              <p className="hint" style={{ marginTop: 4 }}>
+                Biaya operasional {formatIDR(Math.round(month.costPerKm))}/km
+                {month.fuelCount > 0
+                  ? ` · ${formatNumber(month.fuelLiters, month.fuelLiters % 1 === 0 ? 0 : 1)} L BBM`
+                  : ''}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+    </Sheet>
+    </>
   )
 }

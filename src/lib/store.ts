@@ -3,6 +3,8 @@ import { STORAGE_KEY, defaultPartsFor } from './constants'
 import { createEmptyData } from './seed'
 import type {
   AppData,
+  DocumentKind,
+  DocumentReminder,
   FuelLog,
   Motorcycle,
   MotorType,
@@ -38,6 +40,9 @@ function loadInitialState(): AppData {
           ...parsed,
           fuelLogs: Array.isArray((parsed as Partial<AppData>).fuelLogs)
             ? ((parsed as Partial<AppData>).fuelLogs as FuelLog[])
+            : [],
+          documents: Array.isArray((parsed as Partial<AppData>).documents)
+            ? ((parsed as Partial<AppData>).documents as DocumentReminder[])
             : [],
           activeMotorId:
             parsed.activeMotorId ??
@@ -145,6 +150,8 @@ export const actions = {
         motorcycles,
         parts: prev.parts.filter((p) => p.motorId !== id),
         services: prev.services.filter((s) => s.motorId !== id),
+        fuelLogs: prev.fuelLogs.filter((log) => log.motorId !== id),
+        documents: prev.documents.filter((doc) => doc.motorId !== id),
         trips: prev.trips.filter((t) => t.motorId !== id),
         activeMotorId:
           prev.activeMotorId === id ? (motorcycles[0]?.id ?? null) : prev.activeMotorId,
@@ -289,6 +296,51 @@ export const actions = {
     setState((prev) => ({ ...prev, fuelLogs: prev.fuelLogs.filter((log) => log.id !== id) }))
   },
 
+  addDocument(input: {
+    motorId: string | null
+    kind: DocumentKind
+    name: string
+    number?: string
+    expiryDate: string
+    note?: string
+  }): void {
+    const doc: DocumentReminder = {
+      id: uid(),
+      motorId: input.motorId,
+      kind: input.kind,
+      name: input.name.trim(),
+      number: input.number?.trim() || undefined,
+      expiryDate: input.expiryDate,
+      note: input.note?.trim() || undefined,
+    }
+    setState((prev) => ({ ...prev, documents: [...prev.documents, doc] }))
+  },
+
+  updateDocument(id: string, patch: Partial<DocumentReminder>): void {
+    setState((prev) => ({
+      ...prev,
+      documents: prev.documents.map((doc) =>
+        doc.id === id
+          ? {
+              ...doc,
+              ...patch,
+              name: patch.name !== undefined ? patch.name.trim() : doc.name,
+              number:
+                patch.number !== undefined ? patch.number.trim() || undefined : doc.number,
+              note: patch.note !== undefined ? patch.note.trim() || undefined : doc.note,
+            }
+          : doc,
+      ),
+    }))
+  },
+
+  deleteDocument(id: string): void {
+    setState((prev) => ({
+      ...prev,
+      documents: prev.documents.filter((doc) => doc.id !== id),
+    }))
+  },
+
   addTrip(input: {
     motorId: string
     startedAt: string
@@ -346,6 +398,12 @@ export const actions = {
       ...createEmptyData(),
       ...incoming,
       fuelLogs: Array.isArray(incoming.fuelLogs) ? incoming.fuelLogs : [],
+      documents: Array.isArray(incoming.documents)
+        ? incoming.documents.map((doc) => ({
+            ...doc,
+            motorId: doc.motorId ?? null,
+          }))
+        : [],
       version: 1,
       activeMotorId:
         incoming.activeMotorId ?? (incoming.motorcycles[0]?.id ?? null),

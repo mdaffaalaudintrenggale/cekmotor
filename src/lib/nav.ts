@@ -1,1 +1,1 @@
-export type Page = 'home' | 'parts' | 'ride' | 'history' | 'more'
+export type Page = 'home' | 'parts' | 'ride' | 'history' | 'more' | 'docs'
